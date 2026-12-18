@@ -7,10 +7,7 @@
 .mcmod
 releases
 dist
-tests
-scripts
 locks
 packspec.json
-mods.sha256
 README.md
 AGENTS.md

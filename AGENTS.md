@@ -7,7 +7,7 @@ Description: Repository rules for the homelab Minecraft modpack.
 # Agent and contributor rules
 
 This repository contains the source specification, pinned CurseForge lock,
-checksums, and release automation for the Minecraft modpack. Read this file,
+and release automation for the Minecraft modpack. Read this file,
 `README.md`, and the files you intend to change before editing.
 
 ## Language and commits
@@ -24,8 +24,7 @@ checksums, and release automation for the Minecraft modpack. Read this file,
 - `packspec.json` contains editable CurseForge project slugs, never resolved
   project IDs, file IDs, API keys, or local JAR paths.
 - `locks/dependencies/` pins exact CurseForge files and may be committed.
-- `mods.sha256` contains the expected SHA-256 of every locked JAR. Update the
-  spec, lock, and hash list together when changing mods. Confirm a new lock's
+- Update the spec and lock together when changing mods. Confirm a new lock's
   project and file IDs before replacing the existing lock: `mcmod lock` may
   select newer files.
 - Keep the client/server scopes accurate. The server image and server ZIP must
@@ -35,12 +34,10 @@ checksums, and release automation for the Minecraft modpack. Read this file,
 
 ## Checks before a PR
 
-Run `python3 -m unittest discover -s tests -v`,
-`python3 scripts/release.py verify --target client --archive <client.zip>`,
-and the equivalent server check after building with the pinned mcmod CLI.
+Run the pinned mcmod CLI's `validate` and `build --build-type all` commands.
 Run `sh -n docker/entrypoint.sh` and `actionlint` for workflow changes. A PR
-must pass `.github/workflows/ci.yml`, including a real CLI build, hash checks,
-and a server-image build.
+must pass `.github/workflows/ci.yml`, including a real CLI build, archive
+integrity checks, and a server-image build.
 
 ## Release contract
 

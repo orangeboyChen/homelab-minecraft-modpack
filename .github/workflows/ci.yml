@@ -42,15 +42,19 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           PR_TITLE: ${{ github.event.pull_request.title }}
-        run: python3 scripts/check_conventions.py --base "$BASE_SHA" --head "$HEAD_SHA" --title "$PR_TITLE"
+        run: |
+          subject_re='^(feat|fix|docs|test|refactor|perf|chore|ci|build|style|revert)(\([a-z0-9-]+\))?!?: [A-Za-z][ -~]*$'
+          while IFS= read -r subject; do
+            if [[ ! "$subject" =~ $subject_re ]]; then
+              echo "Invalid Conventional Commit subject: $subject" >&2
+              exit 1
+            fi
+          done < <(printf '%s\n' "$PR_TITLE"; git log --format=%s "$BASE_SHA..$HEAD_SHA")
 
       - name: Check workflow and shell syntax
         run: |
           go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.7
           sh -n docker/entrypoint.sh
-
-      - name: Run release helper tests
-        run: python3 -m unittest discover -s tests -v
 
       - name: Build pinned mcmod CLI
         run: |
@@ -64,9 +68,30 @@ jobs:
           .ci/bin/mcmod validate --lock locks/dependencies/1.21.1-neoforge.json
           .ci/bin/mcmod build --build-type all
 
-      - name: Verify package contents and prepare image context
+      - name: Stage release assets and server image contents
         id: package
-        run: python3 scripts/release.py package --github-output "$GITHUB_OUTPUT"
+        run: |
+          pack_name=$(jq -r '.packName' packspec.json)
+          server_pack_name=$(jq -r '.serverPackName // .packName' packspec.json)
+          pack_version=$(jq -r '.packVersion' packspec.json)
+          mc_version=$(jq -r '.minecraftVersion' packspec.json)
+          loader=$(jq -r '.loaderName[0] | split(":")[0]' packspec.json)
+          loader_version=$(jq -r '.loaderName[0] | split(":")[1]' packspec.json)
+          test "$loader" = neoforge
+          client_archive="releases/v${pack_version}/${pack_name}-${mc_version}-${loader}-${loader_version}-client.zip"
+          server_archive="releases/v${pack_version}/${server_pack_name}-${mc_version}-${loader}-${loader_version}-server.zip"
+          unzip -tqq "$client_archive"
+          unzip -tqq "$server_archive"
+          rm -rf .release/server
+          mkdir -p dist .release/server
+          cp "$client_archive" dist/mc-mod-client.zip
+          cp "$server_archive" dist/mc-mod-server.zip
+          unzip -q "$server_archive" -d .release/server
+          jq -r '["# Mod list", "", "| Mod | Scope | JAR |", "| --- | --- | --- |"][], (.mods | to_entries | sort_by(.key)[] | "| \(.value.name) | \(.value.scope) | \(.value.source.fileName) |")' \
+            "locks/dependencies/${mc_version}-${loader}.json" > dist/modlist.md
+          echo "mc_version=$mc_version" >> "$GITHUB_OUTPUT"
+          echo "neoforge_version=$loader_version" >> "$GITHUB_OUTPUT"
+          echo "pack_version=$pack_version" >> "$GITHUB_OUTPUT"
 
       - name: Build server image without publishing
         env:

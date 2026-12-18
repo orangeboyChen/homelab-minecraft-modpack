@@ -10,5 +10,3 @@ coverage.out
 .env
 *.zip
 *.jar
-__pycache__/
-*.pyc

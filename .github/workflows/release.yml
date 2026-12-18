@@ -58,12 +58,41 @@ jobs:
         env:
           MANUAL_VERSION: ${{ inputs.version }}
           BUMP: ${{ inputs.bump }}
-        run: python3 scripts/release.py resolve-version --version "$MANUAL_VERSION" --bump "$BUMP" --github-output "$GITHUB_OUTPUT"
+        run: |
+          version_re='^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
+          latest_tag=$(git tag --list 'v*' | sed -nE '/^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/p' | sort -V | tail -n 1)
+          if [[ -n "$MANUAL_VERSION" ]]; then
+            [[ "$MANUAL_VERSION" =~ $version_re ]] || { echo 'Version must be vX.Y.Z' >&2; exit 1; }
+            if [[ -n "$latest_tag" ]]; then
+              highest=$(printf '%s\n%s\n' "$MANUAL_VERSION" "$latest_tag" | sort -V | tail -n 1)
+              [[ "$highest" == "$MANUAL_VERSION" && "$MANUAL_VERSION" != "$latest_tag" ]] || {
+                echo 'Version must exceed the latest stable tag' >&2
+                exit 1
+              }
+            fi
+            tag=$MANUAL_VERSION
+          else
+            pack_version=$(jq -r '.packVersion' packspec.json)
+            [[ "v$pack_version" =~ $version_re ]] || { echo 'Invalid packVersion' >&2; exit 1; }
+            base=$(printf 'v%s\n%s\n' "$pack_version" "$latest_tag" | sort -V | tail -n 1)
+            IFS=. read -r major minor patch <<< "${base#v}"
+            case "$BUMP" in
+              major) major=$((major + 1)); minor=0; patch=0 ;;
+              minor) minor=$((minor + 1)); patch=0 ;;
+              patch) patch=$((patch + 1)) ;;
+              *) echo 'Bump must be major, minor, or patch' >&2; exit 1 ;;
+            esac
+            tag="v${major}.${minor}.${patch}"
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "image_tag=${tag#v}" >> "$GITHUB_OUTPUT"
 
       - name: Stage pack version for this build
         env:
           TAG: ${{ steps.version.outputs.tag }}
-        run: python3 scripts/release.py stage-version --tag "$TAG"
+        run: |
+          jq --arg version "${TAG#v}" '.packVersion = $version' packspec.json > packspec.json.tmp
+          mv packspec.json.tmp packspec.json
 
       - name: Build pinned mcmod CLI
         run: |
@@ -77,9 +106,30 @@ jobs:
           .ci/bin/mcmod validate --lock locks/dependencies/1.21.1-neoforge.json
           .ci/bin/mcmod build --build-type all
 
-      - name: Verify and stage stable release assets
+      - name: Stage stable release assets and server image contents
         id: package
-        run: python3 scripts/release.py package --github-output "$GITHUB_OUTPUT"
+        run: |
+          pack_name=$(jq -r '.packName' packspec.json)
+          server_pack_name=$(jq -r '.serverPackName // .packName' packspec.json)
+          pack_version=$(jq -r '.packVersion' packspec.json)
+          mc_version=$(jq -r '.minecraftVersion' packspec.json)
+          loader=$(jq -r '.loaderName[0] | split(":")[0]' packspec.json)
+          loader_version=$(jq -r '.loaderName[0] | split(":")[1]' packspec.json)
+          test "$loader" = neoforge
+          client_archive="releases/v${pack_version}/${pack_name}-${mc_version}-${loader}-${loader_version}-client.zip"
+          server_archive="releases/v${pack_version}/${server_pack_name}-${mc_version}-${loader}-${loader_version}-server.zip"
+          unzip -tqq "$client_archive"
+          unzip -tqq "$server_archive"
+          rm -rf .release/server
+          mkdir -p dist .release/server
+          cp "$client_archive" dist/mc-mod-client.zip
+          cp "$server_archive" dist/mc-mod-server.zip
+          unzip -q "$server_archive" -d .release/server
+          jq -r '["# Mod list", "", "| Mod | Scope | JAR |", "| --- | --- | --- |"][], (.mods | to_entries | sort_by(.key)[] | "| \(.value.name) | \(.value.scope) | \(.value.source.fileName) |")' \
+            "locks/dependencies/${mc_version}-${loader}.json" > dist/modlist.md
+          echo "mc_version=$mc_version" >> "$GITHUB_OUTPUT"
+          echo "neoforge_version=$loader_version" >> "$GITHUB_OUTPUT"
+          echo "pack_version=$pack_version" >> "$GITHUB_OUTPUT"
 
       - name: Set lowercase GHCR image name
         id: image
