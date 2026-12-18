@@ -39,20 +39,6 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Check out pinned mcmod CLI
-        uses: actions/checkout@v4
-        with:
-          repository: orangeboyChen/mcmod-cli
-          ref: cd68e788af4ee5754c65df90504d29e35cda7f26
-          path: .ci/mcmod-cli
-          persist-credentials: false
-
-      - name: Set up Go
-        uses: actions/setup-go@v5
-        with:
-          go-version-file: .ci/mcmod-cli/go.mod
-          cache-dependency-path: .ci/mcmod-cli/go.sum
-
       - name: Resolve release version
         id: version
         env:
@@ -94,11 +80,29 @@ jobs:
           jq --arg version "${TAG#v}" '.packVersion = $version' packspec.json > packspec.json.tmp
           mv packspec.json.tmp packspec.json
 
-      - name: Build pinned mcmod CLI
+      - name: Install pinned mcmod CLI release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MCMOD_RELEASE_TAG: v0.1.1-canary.1
         run: |
-          mkdir -p .ci/bin
-          cd .ci/mcmod-cli
-          go build -o ../bin/mcmod ./cmd/mcmod
+          set -euo pipefail
+          mkdir -p .ci/bin .ci/mcmod-release
+          gh release download "$MCMOD_RELEASE_TAG" \
+            --repo orangeboyChen/mcmod-cli \
+            --dir .ci/mcmod-release \
+            --pattern mcmod_linux_amd64.tar.gz \
+            --pattern mcmod_checksums.txt \
+            --pattern mcmod_attestation.json
+          (
+            cd .ci/mcmod-release
+            grep -E '  mcmod_linux_amd64[.]tar[.]gz$' mcmod_checksums.txt | sha256sum -c -
+            gh attestation verify mcmod_linux_amd64.tar.gz \
+              --repo orangeboyChen/mcmod-cli \
+              --signer-workflow orangeboyChen/mcmod-cli/.github/workflows/release.yml \
+              --bundle mcmod_attestation.json
+          )
+          tar -xzf .ci/mcmod-release/mcmod_linux_amd64.tar.gz -C .ci/bin mcmod
+          .ci/bin/mcmod version
 
       - name: Validate and build pinned pack
         run: |
@@ -166,14 +170,11 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ steps.version.outputs.tag }}
-          IMAGE_NAME: ${{ steps.image.outputs.name }}
-          IMAGE_TAG: ${{ steps.version.outputs.image_tag }}
         run: |
-          printf 'Server image: %s:%s\n' "$IMAGE_NAME" "$IMAGE_TAG" > .release/notes.md
           gh release create "$TAG" \
             dist/mc-mod-client.zip \
             dist/mc-mod-server.zip \
             dist/modlist.md \
             --target "$GITHUB_SHA" \
             --title "$TAG" \
-            --notes-file .release/notes.md
+            --generate-notes

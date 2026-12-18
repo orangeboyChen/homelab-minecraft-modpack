@@ -14,7 +14,9 @@ so review any changed IDs before replacing the lock.
 
 ## Local checks
 
-Use the mcmod CLI pinned in both GitHub Actions workflows:
+Both GitHub Actions workflows use the published mcmod CLI
+`v0.1.1-canary.1`, with checksum and OIDC attestation verification. Run the
+same CLI locally to check the pack:
 
 ```sh
 mcmod validate
@@ -53,7 +55,7 @@ The workflow pushes the server image to
 based on `itzg/minecraft-server:java21`, runs NeoForge, and refreshes the
 managed JARs in `/data/mods` at startup. Set `EULA=TRUE` when running it.
 After the image push succeeds, the workflow creates GitHub Release `vX.Y.Z`
-with these exact asset names on every release:
+with GitHub-generated release notes and these exact asset names on every release:
 
 - `mc-mod-client.zip`
 - `mc-mod-server.zip`

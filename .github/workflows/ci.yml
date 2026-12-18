@@ -22,19 +22,11 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Check out pinned mcmod CLI
-        uses: actions/checkout@v4
-        with:
-          repository: orangeboyChen/mcmod-cli
-          ref: cd68e788af4ee5754c65df90504d29e35cda7f26
-          path: .ci/mcmod-cli
-          persist-credentials: false
-
-      - name: Set up Go
+      - name: Set up Go for actionlint
         uses: actions/setup-go@v5
         with:
-          go-version-file: .ci/mcmod-cli/go.mod
-          cache-dependency-path: .ci/mcmod-cli/go.sum
+          go-version: '1.26'
+          cache: false
 
       - name: Check PR title and commits
         if: github.event_name == 'pull_request'
@@ -56,11 +48,29 @@ jobs:
           go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.7
           sh -n docker/entrypoint.sh
 
-      - name: Build pinned mcmod CLI
+      - name: Install pinned mcmod CLI release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MCMOD_RELEASE_TAG: v0.1.1-canary.1
         run: |
-          mkdir -p .ci/bin
-          cd .ci/mcmod-cli
-          go build -o ../bin/mcmod ./cmd/mcmod
+          set -euo pipefail
+          mkdir -p .ci/bin .ci/mcmod-release
+          gh release download "$MCMOD_RELEASE_TAG" \
+            --repo orangeboyChen/mcmod-cli \
+            --dir .ci/mcmod-release \
+            --pattern mcmod_linux_amd64.tar.gz \
+            --pattern mcmod_checksums.txt \
+            --pattern mcmod_attestation.json
+          (
+            cd .ci/mcmod-release
+            grep -E '  mcmod_linux_amd64[.]tar[.]gz$' mcmod_checksums.txt | sha256sum -c -
+            gh attestation verify mcmod_linux_amd64.tar.gz \
+              --repo orangeboyChen/mcmod-cli \
+              --signer-workflow orangeboyChen/mcmod-cli/.github/workflows/release.yml \
+              --bundle mcmod_attestation.json
+          )
+          tar -xzf .ci/mcmod-release/mcmod_linux_amd64.tar.gz -C .ci/bin mcmod
+          .ci/bin/mcmod version
 
       - name: Validate and build pinned pack
         run: |

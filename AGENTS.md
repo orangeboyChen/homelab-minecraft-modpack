@@ -35,9 +35,12 @@ and release automation for the Minecraft modpack. Read this file,
 ## Checks before a PR
 
 Run the pinned mcmod CLI's `validate` and `build --build-type all` commands.
+Both workflows install `v0.1.1-canary.1` from the mcmod CLI Release and verify
+its checksum and GitHub OIDC attestation before running it. GitHub `latest`
+does not select this prerelease.
 Run `sh -n docker/entrypoint.sh` and `actionlint` for workflow changes. A PR
-must pass `.github/workflows/ci.yml`, including a real CLI build, archive
-integrity checks, and a server-image build.
+must pass `.github/workflows/ci.yml`, including a real modpack build with the
+CLI, archive integrity checks, and a server-image build.
 
 ## Release contract
 
@@ -52,3 +55,4 @@ integrity checks, and a server-image build.
   `/releases/latest/download/<asset>` remains valid across versions.
 - Publish the GitHub Release and attach assets only after the server image has
   been pushed successfully to GHCR.
+- Let GitHub generate the Release body with `--generate-notes`.
