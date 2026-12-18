@@ -117,7 +117,7 @@ jobs:
           IMAGE_NAME: ${{ steps.image.outputs.name }}
           IMAGE_TAG: ${{ steps.version.outputs.image_tag }}
         run: |
-          printf 'Server image: `%s:%s`\n' "$IMAGE_NAME" "$IMAGE_TAG" > .release/notes.md
+          printf 'Server image: %s:%s\n' "$IMAGE_NAME" "$IMAGE_TAG" > .release/notes.md
           gh release create "$TAG" \
             dist/mc-mod-client.zip \
             dist/mc-mod-server.zip \
