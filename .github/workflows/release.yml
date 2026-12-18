@@ -127,9 +127,11 @@ jobs:
           unzip -q "$server_archive" -d .release/server
           jq -r '["# Mod list", "", "| Mod | Scope | JAR |", "| --- | --- | --- |"][], (.mods | to_entries | sort_by(.key)[] | "| \(.value.name) | \(.value.scope) | \(.value.source.fileName) |")' \
             "locks/dependencies/${mc_version}-${loader}.json" > dist/modlist.md
-          echo "mc_version=$mc_version" >> "$GITHUB_OUTPUT"
-          echo "neoforge_version=$loader_version" >> "$GITHUB_OUTPUT"
-          echo "pack_version=$pack_version" >> "$GITHUB_OUTPUT"
+          {
+            echo "mc_version=$mc_version"
+            echo "neoforge_version=$loader_version"
+            echo "pack_version=$pack_version"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Set lowercase GHCR image name
         id: image
