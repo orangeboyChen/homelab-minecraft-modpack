@@ -1,0 +1,80 @@
+# File: .github/workflows/ci.yml
+# Created: 2026-12-18
+# Description: Checks PR conventions, pinned mod archives, and the server image.
+name: PR checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify pack and server image
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Check out pack repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check out pinned mcmod CLI
+        uses: actions/checkout@v4
+        with:
+          repository: orangeboyChen/mcmod-cli
+          ref: cd68e788af4ee5754c65df90504d29e35cda7f26
+          path: .ci/mcmod-cli
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: .ci/mcmod-cli/go.mod
+          cache-dependency-path: .ci/mcmod-cli/go.sum
+
+      - name: Check PR title and commits
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: python3 scripts/check_conventions.py --base "$BASE_SHA" --head "$HEAD_SHA" --title "$PR_TITLE"
+
+      - name: Check workflow and shell syntax
+        run: |
+          go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.7
+          sh -n docker/entrypoint.sh
+
+      - name: Run release helper tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Build pinned mcmod CLI
+        run: |
+          mkdir -p .ci/bin
+          cd .ci/mcmod-cli
+          go build -o ../bin/mcmod ./cmd/mcmod
+
+      - name: Validate and build pinned pack
+        run: |
+          .ci/bin/mcmod validate
+          .ci/bin/mcmod validate --lock locks/dependencies/1.21.1-neoforge.json
+          .ci/bin/mcmod build --build-type all
+
+      - name: Verify package contents and prepare image context
+        id: package
+        run: python3 scripts/release.py package --github-output "$GITHUB_OUTPUT"
+
+      - name: Build server image without publishing
+        env:
+          MC_VERSION: ${{ steps.package.outputs.mc_version }}
+          NEOFORGE_VERSION: ${{ steps.package.outputs.neoforge_version }}
+          PACK_VERSION: ${{ steps.package.outputs.pack_version }}
+        run: |
+          docker build . --tag homelab-minecraft-modpack:ci \
+            --build-arg MC_VERSION="$MC_VERSION" \
+            --build-arg NEOFORGE_VERSION="$NEOFORGE_VERSION" \
+            --build-arg PACK_VERSION="$PACK_VERSION"

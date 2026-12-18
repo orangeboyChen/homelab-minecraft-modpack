@@ -1,0 +1,196 @@
+{
+  "packName": "mc-mod",
+  "serverPackName": "mc-mod",
+  "minecraftVersion": "1.21.1",
+  "loaderName": [
+    "neoforge:21.1.219"
+  ],
+  "packVersion": "1.0.3",
+  "author": "orangeboyChen",
+  "mods": {
+    "barbeques-delight": {
+      "name": "Barbeque's Delight",
+      "scope": "shared",
+      "source": {
+        "type": "curseforge",
+        "query": "barbeques-delight"
+      }
+    },
+    "better-ping-display": {
+      "name": "Better Ping Display",
+      "scope": "client",
+      "source": {
+        "type": "curseforge",
+        "query": "better-ping-display"
+      }
+    },
+    "brewin-and-chewin": {
+      "name": "Brewin' And Chewin'",
+      "scope": "shared",
+      "source": {
+        "type": "curseforge",
+        "query": "brewin-and-chewin"
+      }
+    },
+    "casualness-delight": {
+      "name": "Casualness Delight",
+      "scope": "shared",
+      "source": {
+        "type": "curseforge",
+        "query": "casualness-delight"
+      }
+    },
+    "chat-heads": {
+      "name": "Chat Heads",
+      "scope": "client",
+      "source": {
+        "type": "curseforge",
+        "query": "chat-heads"
+      }
+    },
+    "corn-delight": {
+      "name": "Corn Delight",
+      "scope": "shared",
+      "source": {
+        "type": "curseforge",
+        "query": "corn-delight"
+      }
+    },
+    "create": {
+      "name": "Create",
+      "scope": "shared",
+      "source": {
+        "type": "curseforge",
+        "query": "create"
+      }
+    },
+    "create-crafts-additions": {
+      "name": "Create Crafts & Additions",
+      "scope": "shared",
+      "source": {
+        "type": "curseforge",
+        "query": "createaddition"
+      }
+    },
+    "cuisine-delight": {
+      "name": "Cuisine Delight",
+      "scope": "shared",
+      "source": {
+        "type": "curseforge",
+        "query": "cuisine-delight"
+      }
+    },
+    "curtain": {
+      "name": "Curtain",
+      "scope": "shared",
+      "source": {
+        "type": "curseforge",
+        "query": "curtain"
+      }
+    },
+    "ends-delight": {
+      "name": "End's Delight",
+      "scope": "shared",
+      "source": {
+        "type": "curseforge",
+        "query": "ends-delight"
+      }
+    },
+    "exposure": {
+      "name": "Exposure",
+      "scope": "shared",
+      "source": {
+        "type": "curseforge",
+        "query": "exposure"
+      }
+    },
+    "farmers-delight": {
+      "name": "Farmer's Delight",
+      "scope": "shared",
+      "source": {
+        "type": "curseforge",
+        "query": "farmers-delight"
+      }
+    },
+    "inventory-profiles-next": {
+      "name": "Inventory Profiles Next",
+      "scope": "client",
+      "source": {
+        "type": "curseforge",
+        "query": "inventory-profiles-next"
+      }
+    },
+    "iris": {
+      "name": "Iris",
+      "scope": "client",
+      "source": {
+        "type": "curseforge",
+        "query": "irisshaders"
+      }
+    },
+    "jei": {
+      "name": "Just Enough Items (JEI)",
+      "scope": "client",
+      "source": {
+        "type": "curseforge",
+        "query": "jei"
+      }
+    },
+    "kotlin-for-forge": {
+      "name": "Kotlin for Forge",
+      "scope": "shared",
+      "source": {
+        "type": "curseforge",
+        "query": "kotlin-for-forge"
+      }
+    },
+    "libipn": {
+      "name": "libIPN",
+      "scope": "client",
+      "source": {
+        "type": "curseforge",
+        "query": "libipn"
+      }
+    },
+    "my-nethers-delight": {
+      "name": "My Nether's Delight",
+      "scope": "shared",
+      "source": {
+        "type": "curseforge",
+        "query": "my-nethers-delight"
+      }
+    },
+    "mysterious-mountain-lib": {
+      "name": "Mysterious Mountain Lib",
+      "scope": "shared",
+      "source": {
+        "type": "curseforge",
+        "query": "mysterious-mountain-lib"
+      }
+    },
+    "pineapple-delight": {
+      "name": "Pineapple Delight",
+      "scope": "shared",
+      "source": {
+        "type": "curseforge",
+        "query": "pineapple-delight"
+      }
+    },
+    "sodium": {
+      "name": "Sodium",
+      "scope": "client",
+      "source": {
+        "type": "curseforge",
+        "query": "sodium"
+      }
+    },
+    "ubes-delight": {
+      "name": "Ube's Delight",
+      "scope": "shared",
+      "source": {
+        "type": "curseforge",
+        "query": "ubes-delight"
+      }
+    }
+  }
+}

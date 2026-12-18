@@ -1,0 +1,375 @@
+{
+  "loader": "neoforge",
+  "loaderVersion": "21.1.219",
+  "minecraftVersion": "1.21.1",
+  "mods": {
+    "barbeques-delight": {
+      "name": "Barbeque's Delight",
+      "scope": "shared",
+      "identity": {
+        "source": "curseforge:barbequesdelight-1.2.2.jar",
+        "confidence": "source-only"
+      },
+      "source": {
+        "type": "curseforge",
+        "modId": 1007788,
+        "fileId": 6849166,
+        "fileName": "barbequesdelight-1.2.2.jar",
+        "url": "https://edge.forgecdn.net/files/6849/166/barbequesdelight-1.2.2.jar"
+      },
+      "hash": "c6e80cab5654f32f4d9168889b615b95"
+    },
+    "better-ping-display": {
+      "name": "Better Ping Display",
+      "scope": "client",
+      "identity": {
+        "source": "curseforge:BetterPingDisplay-1.21.1-1.1.jar",
+        "confidence": "source-only"
+      },
+      "source": {
+        "type": "curseforge",
+        "modId": 292038,
+        "fileId": 5936660,
+        "fileName": "BetterPingDisplay-1.21.1-1.1.jar",
+        "url": "https://edge.forgecdn.net/files/5936/660/BetterPingDisplay-1.21.1-1.1.jar"
+      },
+      "hash": "61f0fd0348e90b9fa65a68d4e78ab291"
+    },
+    "brewin-and-chewin": {
+      "name": "Brewin' And Chewin'",
+      "scope": "shared",
+      "identity": {
+        "source": "curseforge:BrewinAndChewin-neoforge-4.4.1+1.21.1.jar",
+        "confidence": "source-only"
+      },
+      "source": {
+        "type": "curseforge",
+        "modId": 637808,
+        "fileId": 6631432,
+        "fileName": "BrewinAndChewin-neoforge-4.4.1+1.21.1.jar",
+        "url": "https://edge.forgecdn.net/files/6631/432/BrewinAndChewin-neoforge-4.4.1%2b1.21.1.jar"
+      },
+      "hash": "75344d6001822286764d4a37bdb7e2fe"
+    },
+    "casualness-delight": {
+      "name": "Casualness Delight",
+      "scope": "shared",
+      "identity": {
+        "source": "curseforge:casualness_delight-0.5.jar",
+        "confidence": "source-only"
+      },
+      "source": {
+        "type": "curseforge",
+        "modId": 909519,
+        "fileId": 5853751,
+        "fileName": "casualness_delight-0.5.jar",
+        "url": "https://edge.forgecdn.net/files/5853/751/casualness_delight-0.5.jar"
+      },
+      "hash": "cd7753b4568c9f546144c84c090363f8"
+    },
+    "chat-heads": {
+      "name": "Chat Heads",
+      "scope": "client",
+      "identity": {
+        "source": "curseforge:chat_heads-0.13.17-neoforge-1.21.jar",
+        "confidence": "source-only"
+      },
+      "source": {
+        "type": "curseforge",
+        "modId": 407206,
+        "fileId": 6424996,
+        "fileName": "chat_heads-0.13.17-neoforge-1.21.jar",
+        "url": "https://edge.forgecdn.net/files/6424/996/chat_heads-0.13.17-neoforge-1.21.jar"
+      },
+      "hash": "21be3c6e06fe8e0bf3509b77c520d46b"
+    },
+    "corn-delight": {
+      "name": "Corn Delight",
+      "scope": "shared",
+      "identity": {
+        "source": "curseforge:corn_delight-1.1.8-1.21.1.jar",
+        "confidence": "source-only"
+      },
+      "source": {
+        "type": "curseforge",
+        "modId": 577805,
+        "fileId": 6662603,
+        "fileName": "corn_delight-1.1.8-1.21.1.jar",
+        "url": "https://edge.forgecdn.net/files/6662/603/corn_delight-1.1.8-1.21.1.jar"
+      },
+      "hash": "51de1cdb405d597a02d65388ca5bb4f5"
+    },
+    "create": {
+      "name": "Create",
+      "scope": "shared",
+      "identity": {
+        "source": "curseforge:create-1.21.1-6.0.4.jar",
+        "confidence": "source-only"
+      },
+      "source": {
+        "type": "curseforge",
+        "modId": 328085,
+        "fileId": 6323264,
+        "fileName": "create-1.21.1-6.0.4.jar",
+        "url": "https://edge.forgecdn.net/files/6323/264/create-1.21.1-6.0.4.jar"
+      },
+      "hash": "a6dd527b321ab56f8572c6ae089363dc"
+    },
+    "create-crafts-additions": {
+      "name": "Create Crafts & Additions",
+      "scope": "shared",
+      "identity": {
+        "source": "curseforge:createaddition-1.4.2.jar",
+        "confidence": "source-only"
+      },
+      "source": {
+        "type": "curseforge",
+        "modId": 439890,
+        "fileId": 6445614,
+        "fileName": "createaddition-1.4.2.jar",
+        "url": "https://edge.forgecdn.net/files/6445/614/createaddition-1.4.2.jar"
+      },
+      "hash": "733f9bb959190d738aa0a323c246afdf"
+    },
+    "cuisine-delight": {
+      "name": "Cuisine Delight",
+      "scope": "shared",
+      "identity": {
+        "source": "curseforge:cuisinedelight-1.2.6.jar",
+        "confidence": "source-only"
+      },
+      "source": {
+        "type": "curseforge",
+        "modId": 893541,
+        "fileId": 6677783,
+        "fileName": "cuisinedelight-1.2.6.jar",
+        "url": "https://edge.forgecdn.net/files/6677/783/cuisinedelight-1.2.6.jar"
+      },
+      "hash": "4292ff48a1f952183a84b19d84c406e5"
+    },
+    "curtain": {
+      "name": "Curtain",
+      "scope": "shared",
+      "identity": {
+        "source": "curseforge:curtain-mc1.21-1.3.2+build.314.jar",
+        "confidence": "source-only"
+      },
+      "source": {
+        "type": "curseforge",
+        "modId": 845348,
+        "fileId": 5761883,
+        "fileName": "curtain-mc1.21-1.3.2+build.314.jar",
+        "url": "https://edge.forgecdn.net/files/5761/883/curtain-mc1.21-1.3.2%2bbuild.314.jar"
+      },
+      "hash": "c9b19962231e941348277c0de3593fa0"
+    },
+    "ends-delight": {
+      "name": "End's Delight",
+      "scope": "shared",
+      "identity": {
+        "source": "curseforge:ends_delight-2.5.1+neoforge.1.21.1.jar",
+        "confidence": "source-only"
+      },
+      "source": {
+        "type": "curseforge",
+        "modId": 662675,
+        "fileId": 6180429,
+        "fileName": "ends_delight-2.5.1+neoforge.1.21.1.jar",
+        "url": "https://edge.forgecdn.net/files/6180/429/ends_delight-2.5.1%2bneoforge.1.21.1.jar"
+      },
+      "hash": "3a396e05939e93b47b67152668b5aa82"
+    },
+    "exposure": {
+      "name": "Exposure",
+      "scope": "shared",
+      "identity": {
+        "source": "curseforge:exposure-neoforge-1.21.1-1.9.1.jar",
+        "confidence": "source-only"
+      },
+      "source": {
+        "type": "curseforge",
+        "modId": 871755,
+        "fileId": 6403316,
+        "fileName": "exposure-neoforge-1.21.1-1.9.1.jar",
+        "url": "https://edge.forgecdn.net/files/6403/316/exposure-neoforge-1.21.1-1.9.1.jar"
+      },
+      "hash": "a29b521bc7c7f00e37ef3936e339b5f8"
+    },
+    "farmers-delight": {
+      "name": "Farmer's Delight",
+      "scope": "shared",
+      "identity": {
+        "source": "curseforge:FarmersDelight-1.21.1-1.2.9.jar",
+        "confidence": "source-only"
+      },
+      "source": {
+        "type": "curseforge",
+        "modId": 398521,
+        "fileId": 6917256,
+        "fileName": "FarmersDelight-1.21.1-1.2.9.jar",
+        "url": "https://edge.forgecdn.net/files/6917/256/FarmersDelight-1.21.1-1.2.9.jar"
+      },
+      "hash": "04af82e1f54399205f85388322b26cec"
+    },
+    "inventory-profiles-next": {
+      "name": "Inventory Profiles Next",
+      "scope": "client",
+      "identity": {
+        "source": "curseforge:InventoryProfilesNext-neoforge-1.21-2.1.7.jar",
+        "confidence": "source-only"
+      },
+      "source": {
+        "type": "curseforge",
+        "modId": 495267,
+        "fileId": 6411401,
+        "fileName": "InventoryProfilesNext-neoforge-1.21-2.1.7.jar",
+        "url": "https://edge.forgecdn.net/files/6411/401/InventoryProfilesNext-neoforge-1.21-2.1.7.jar"
+      },
+      "hash": "8f454a4862acefae59097b38377a3c82"
+    },
+    "iris": {
+      "name": "Iris",
+      "scope": "client",
+      "identity": {
+        "source": "curseforge:iris-neoforge-1.8.8+mc1.21.1.jar",
+        "confidence": "source-only"
+      },
+      "source": {
+        "type": "curseforge",
+        "modId": 455508,
+        "fileId": 6213632,
+        "fileName": "iris-neoforge-1.8.8+mc1.21.1.jar",
+        "url": "https://edge.forgecdn.net/files/6213/632/iris-neoforge-1.8.8%2bmc1.21.1.jar"
+      },
+      "hash": "ed9a982fac7db5d7397516228a5bc15f"
+    },
+    "jei": {
+      "name": "Just Enough Items (JEI)",
+      "scope": "client",
+      "identity": {
+        "source": "curseforge:jei-1.21.1-neoforge-19.21.0.247.jar",
+        "confidence": "source-only"
+      },
+      "source": {
+        "type": "curseforge",
+        "modId": 238222,
+        "fileId": 5846880,
+        "fileName": "jei-1.21.1-neoforge-19.21.0.247.jar",
+        "url": "https://edge.forgecdn.net/files/5846/880/jei-1.21.1-neoforge-19.21.0.247.jar"
+      },
+      "hash": "bee18423f91a6641524ebbf549527fb6"
+    },
+    "kotlin-for-forge": {
+      "name": "Kotlin for Forge",
+      "scope": "shared",
+      "identity": {
+        "source": "curseforge:kotlinforforge-5.7.0-all.jar",
+        "confidence": "source-only"
+      },
+      "source": {
+        "type": "curseforge",
+        "modId": 351264,
+        "fileId": 5978393,
+        "fileName": "kotlinforforge-5.7.0-all.jar",
+        "url": "https://edge.forgecdn.net/files/5978/393/kotlinforforge-5.7.0-all.jar"
+      },
+      "hash": "198ae7b6055d8f6010a0182d0c5d4c91"
+    },
+    "libipn": {
+      "name": "libIPN",
+      "scope": "client",
+      "identity": {
+        "source": "curseforge:libIPN-neoforge-1.21-6.5.0.jar",
+        "confidence": "source-only"
+      },
+      "source": {
+        "type": "curseforge",
+        "modId": 679177,
+        "fileId": 6411365,
+        "fileName": "libIPN-neoforge-1.21-6.5.0.jar",
+        "url": "https://edge.forgecdn.net/files/6411/365/libIPN-neoforge-1.21-6.5.0.jar"
+      },
+      "hash": "7842d25cf04c11ead16b6abc12c4ae73"
+    },
+    "my-nethers-delight": {
+      "name": "My Nether's Delight",
+      "scope": "shared",
+      "identity": {
+        "source": "curseforge:MyNethersDelight-1.21.1-1.9.jar",
+        "confidence": "source-only"
+      },
+      "source": {
+        "type": "curseforge",
+        "modId": 1003673,
+        "fileId": 6938550,
+        "fileName": "MyNethersDelight-1.21.1-1.9.jar",
+        "url": "https://edge.forgecdn.net/files/6938/550/MyNethersDelight-1.21.1-1.9.jar"
+      },
+      "hash": "7a0e1eeba0d74a914731a5ab64923380"
+    },
+    "mysterious-mountain-lib": {
+      "name": "Mysterious Mountain Lib",
+      "scope": "shared",
+      "identity": {
+        "source": "curseforge:mysterious_mountain_lib-1.2.14-1.21.1.jar",
+        "confidence": "source-only"
+      },
+      "source": {
+        "type": "curseforge",
+        "modId": 368098,
+        "fileId": 6929513,
+        "fileName": "mysterious_mountain_lib-1.2.14-1.21.1.jar",
+        "url": "https://edge.forgecdn.net/files/6929/513/mysterious_mountain_lib-1.2.14-1.21.1.jar"
+      },
+      "hash": "ff72a78c1b2dd9c737b7e11645afa347"
+    },
+    "pineapple-delight": {
+      "name": "Pineapple Delight",
+      "scope": "shared",
+      "identity": {
+        "source": "curseforge:pineapple_delight-1.1.2-1.21.1-neoforge.jar",
+        "confidence": "source-only"
+      },
+      "source": {
+        "type": "curseforge",
+        "modId": 687974,
+        "fileId": 7339655,
+        "fileName": "pineapple_delight-1.1.2-1.21.1-neoforge.jar",
+        "url": "https://edge.forgecdn.net/files/7339/655/pineapple_delight-1.1.2-1.21.1-neoforge.jar"
+      },
+      "hash": "ae7bed7c1c25ece222fffbc3c5b0c5d7"
+    },
+    "sodium": {
+      "name": "Sodium",
+      "scope": "client",
+      "identity": {
+        "source": "curseforge:sodium-neoforge-0.6.13+mc1.21.1.jar",
+        "confidence": "source-only"
+      },
+      "source": {
+        "type": "curseforge",
+        "modId": 394468,
+        "fileId": 6382651,
+        "fileName": "sodium-neoforge-0.6.13+mc1.21.1.jar",
+        "url": "https://edge.forgecdn.net/files/6382/651/sodium-neoforge-0.6.13%2bmc1.21.1.jar"
+      },
+      "hash": "a8b07d654c842b6a3ffb1d4baf401e10"
+    },
+    "ubes-delight": {
+      "name": "Ube's Delight",
+      "scope": "shared",
+      "identity": {
+        "source": "curseforge:ubesdelight-neoforge-1.21.1-0.4.7.jar",
+        "confidence": "source-only"
+      },
+      "source": {
+        "type": "curseforge",
+        "modId": 903894,
+        "fileId": 7268088,
+        "fileName": "ubesdelight-neoforge-1.21.1-0.4.7.jar",
+        "url": "https://edge.forgecdn.net/files/7268/88/ubesdelight-neoforge-1.21.1-0.4.7.jar"
+      },
+      "hash": "0ad2750f6141648a7c3bcc16e54e44de"
+    }
+  }
+}

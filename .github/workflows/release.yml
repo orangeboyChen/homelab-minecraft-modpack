@@ -1,0 +1,127 @@
+# File: .github/workflows/release.yml
+# Created: 2026-12-18
+# Description: Publishes a versioned GHCR server image before GitHub Release assets.
+name: Release modpack
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Optional explicit version, vX.Y.Z (takes priority over bump)'
+        required: false
+        type: string
+      bump:
+        description: 'Version increment when version is empty'
+        required: true
+        type: choice
+        default: patch
+        options: [patch, minor, major]
+
+permissions:
+  contents: write
+  packages: write
+
+concurrency:
+  group: homelab-minecraft-modpack-release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Build image, then publish Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Require main branch
+        run: test "$GITHUB_REF" = refs/heads/main
+
+      - name: Check out pack repository and tags
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check out pinned mcmod CLI
+        uses: actions/checkout@v4
+        with:
+          repository: orangeboyChen/mcmod-cli
+          ref: cd68e788af4ee5754c65df90504d29e35cda7f26
+          path: .ci/mcmod-cli
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: .ci/mcmod-cli/go.mod
+          cache-dependency-path: .ci/mcmod-cli/go.sum
+
+      - name: Resolve release version
+        id: version
+        env:
+          MANUAL_VERSION: ${{ inputs.version }}
+          BUMP: ${{ inputs.bump }}
+        run: python3 scripts/release.py resolve-version --version "$MANUAL_VERSION" --bump "$BUMP" --github-output "$GITHUB_OUTPUT"
+
+      - name: Stage pack version for this build
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: python3 scripts/release.py stage-version --tag "$TAG"
+
+      - name: Build pinned mcmod CLI
+        run: |
+          mkdir -p .ci/bin
+          cd .ci/mcmod-cli
+          go build -o ../bin/mcmod ./cmd/mcmod
+
+      - name: Validate and build pinned pack
+        run: |
+          .ci/bin/mcmod validate
+          .ci/bin/mcmod validate --lock locks/dependencies/1.21.1-neoforge.json
+          .ci/bin/mcmod build --build-type all
+
+      - name: Verify and stage stable release assets
+        id: package
+        run: python3 scripts/release.py package --github-output "$GITHUB_OUTPUT"
+
+      - name: Set lowercase GHCR image name
+        id: image
+        run: echo "name=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push versioned server image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          platforms: linux/amd64,linux/arm64
+          tags: ${{ steps.image.outputs.name }}:${{ steps.version.outputs.image_tag }}
+          build-args: |
+            MC_VERSION=${{ steps.package.outputs.mc_version }}
+            NEOFORGE_VERSION=${{ steps.package.outputs.neoforge_version }}
+            PACK_VERSION=${{ steps.version.outputs.image_tag }}
+
+      - name: Create GitHub Release with stable asset names
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.version.outputs.tag }}
+          IMAGE_NAME: ${{ steps.image.outputs.name }}
+          IMAGE_TAG: ${{ steps.version.outputs.image_tag }}
+        run: |
+          printf 'Server image: `%s:%s`\n' "$IMAGE_NAME" "$IMAGE_TAG" > .release/notes.md
+          gh release create "$TAG" \
+            dist/mc-mod-client.zip \
+            dist/mc-mod-server.zip \
+            dist/modlist.md \
+            --target "$GITHUB_SHA" \
+            --title "$TAG" \
+            --notes-file .release/notes.md

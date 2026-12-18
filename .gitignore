@@ -1,0 +1,14 @@
+# File: .gitignore
+# Created: 2026-12-18
+# Description: Excludes downloaded mods, build outputs, and local credentials.
+.ci/
+.mcmod/
+.release/
+releases/
+dist/
+coverage.out
+.env
+*.zip
+*.jar
+__pycache__/
+*.pyc
