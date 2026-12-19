@@ -197,7 +197,7 @@ jobs:
           test -n "$(find "$game/mods" -name '*.jar' -print -quit)"
           server=$(docker run -d -p 127.0.0.1::25565 -e EULA=TRUE -e ONLINE_MODE=FALSE \
             -e MEMORY=3G -e VIEW_DISTANCE=4 -e SIMULATION_DISTANCE=4 homelab-minecraft-modpack:ci)
-          cleanup() {
+          trap '
             if [[ "$?" != 0 ]]; then
               docker logs --tail 100 "$server" || true
               tail -c 8000 "$game/launcher.log" || true
@@ -205,8 +205,7 @@ jobs:
             fi
             if [[ -n "${client:-}" ]]; then kill -- "-$client" 2>/dev/null || true; fi
             docker rm -fv "$server" >/dev/null
-          }
-          trap cleanup EXIT
+          ' EXIT
           port=$(docker port "$server" 25565/tcp)
           launcher=(.ci/launcher/bin/portablemc start --main-dir "$game" --jvm "$JAVA_HOME/bin/java" "neoforge::$NEOFORGE")
           "${launcher[@]}" --dry > "$game/launcher.log" 2>&1
