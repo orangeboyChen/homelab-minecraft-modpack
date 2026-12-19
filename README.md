@@ -17,6 +17,65 @@ When upgrading, select a published tag with a matching build, use
 `serverenhancedmod-{loader}-{mcVersion}-*.jar` as its `assetPattern`,
 and run `mcmod lock` again. Review the selected files before committing.
 
+## Run the server
+
+Use [compose.yaml](compose.yaml) with Docker Compose. Choose a published
+image tag from [Releases](https://github.com/orangeboyChen/homelab-minecraft-modpack/releases).
+For example, tag `v1.21.1-1` corresponds to
+`ghcr.io/orangeboychen/homelab-minecraft-modpack:1.21.1-1`. Set
+`MINECRAFT_IMAGE` to the full image reference in `.env` to change it.
+
+After accepting the [Minecraft EULA](https://aka.ms/MinecraftEULA), create
+`.env` next to the Compose file. On Linux use the numeric owner and group
+of your dedicated data directory, available via `id -u` and `id -g` for
+the current account. The defaults are shown below.
+
+```dotenv
+EULA=TRUE
+MC_UID=1000
+MC_GID=1000
+MC_MEMORY=4G
+```
+
+```sh
+mkdir -p data
+docker compose up -d
+docker compose logs -f minecraft
+```
+
+The first start downloads NeoForge and Minecraft. Wait for `Done` and
+check `docker compose exec minecraft mc-health`. Allow TCP and UDP on
+25565 for Minecraft and Sable. The Compose file publishes both ports on
+all host interfaces. RCON is disabled by default and metrics stay internal.
+
+### Data and configuration
+
+The server uses `./data` as its writable `/data`. Use a dedicated directory
+because the base image can change ownership recursively on startup.
+The image supplies the pinned JARs. Stop the server with `docker compose stop`
+before editing the following files or restoring backups.
+
+| Host path | Purpose |
+| --- | --- |
+| `data/world/` | World, dimensions and player data for the default level name |
+| `data/server.properties` | Game settings, including MOTD and level name |
+| `data/config/` | Mod configuration, including `serverenhancedmod-server.toml` |
+| `data/defaultconfigs/` | Templates for new worlds |
+| `data/world/serverconfig/` | World-specific overrides supported by individual mods |
+| `data/ops.json`, `data/whitelist.json` | Operators and allowed players |
+
+Place custom files there before first start or edit generated files while
+stopped. For example, set `port = 0` under `[prometheus]` in
+`data/config/serverenhancedmod-server.toml` to disable the metrics endpoint.
+The image seeds missing defaults and preserves edits. Minecraft may
+reformat properties when saving. Keep webhook credentials in private
+runtime configuration. Never put them in the pack or image.
+
+For upgrades, stop the server, back up the entire `data/` directory
+without following symbolic links, change `MINECRAFT_IMAGE`, then run
+`docker compose pull` and `docker compose up -d`. Keep the UID and GID
+stable. Test Minecraft version changes on a copy of the world first.
+
 ## Local checks
 
 Both GitHub Actions workflows use the published mcmod CLI
@@ -34,15 +93,15 @@ CI checks both generated ZIPs and prepares stable release assets named
 server ZIP contents under `.release/server/` for the Docker build. Generated
 downloads, archives, and image contents are ignored by Git.
 
-The pinned CLI built a 25-JAR client ZIP and a 20-JAR server ZIP from the
-committed lock. Both ZIPs passed integrity checks. This checks the archives,
-not Minecraft runtime behavior.
+The expected client and server archives contain 25 and 20 JARs respectively.
 
 ## Pull request checks
 
 `.github/workflows/ci.yml` checks English Conventional Commit subjects and
 PR titles, workflow syntax, the pinned mcmod build, both ZIP archives, and a
-local server-image build. The same build check runs on `main`.
+local server-image build. An offline container test verifies UID/GID,
+config seeding and restart behavior without accepting the EULA or running
+the game. The same checks run on `main`.
 See [AGENTS.md](AGENTS.md) for contribution rules.
 
 ## Manual releases
@@ -57,8 +116,7 @@ version in `packVersion` without changing the committed spec.
 
 The workflow pushes the server image to
 `ghcr.io/orangeboychen/homelab-minecraft-modpack:1.21.1-10` first. The image is
-based on `itzg/minecraft-server:java21`, runs NeoForge, and refreshes the
-managed JARs in `/data/mods` at startup. Set `EULA=TRUE` when running it.
+based on `itzg/minecraft-server:java21`, runs NeoForge, and includes the server JARs.
 After the image push succeeds, the workflow creates GitHub Release `v1.21.1-10`
 with GitHub-generated release notes and these exact asset names on every release:
 

@@ -128,3 +128,42 @@ jobs:
             --build-arg MC_VERSION="$MC_VERSION" \
             --build-arg NEOFORGE_VERSION="$NEOFORGE_VERSION" \
             --build-arg PACK_VERSION="$PACK_VERSION"
+
+      - name: Verify server data permissions and restart behavior
+        run: |
+          docker compose config --quiet
+          docker run --rm --network none -e UID=12345 -e GID=23456 \
+            --entrypoint sh homelab-minecraft-modpack:ci -ec '
+              pack=/opt/homelab-modpack
+              mkdir -p "$pack/config" "$pack/defaultconfigs"
+              echo default > "$pack/config/probe.toml"
+              echo template > "$pack/defaultconfigs/probe.toml"
+              echo motd=initial > "$pack/server.properties"
+
+              for attempt in 1 2; do
+                if /image/scripts/start > /tmp/start.log 2>&1; then exit 1; fi
+                grep -q "Please accept the Minecraft EULA" /tmp/start.log || { cat /tmp/start.log; exit 1; }
+                test "$(stat -c %u:%g /data)" = 12345:23456
+                test "$(readlink /data/mods)" = "$pack/mods"
+                test "$(stat -c %u:%g config/probe.toml)" = 12345:23456
+                gosu 12345:23456 test -w config/probe.toml
+                gosu 12345:23456 test -w server.properties
+                gosu 12345:23456 test -w defaultconfigs/probe.toml
+                gosu 12345:23456 test ! -w mods
+                for jar in "$pack"/mods/*.jar; do
+                  gosu 12345:23456 test -r "mods/${jar##*/}"
+                done
+                if [ "$attempt" = 1 ]; then
+                  grep -qx default config/probe.toml
+                  grep -qx template defaultconfigs/probe.toml
+                  grep -qx motd=initial server.properties
+                  echo custom > config/probe.toml
+                  echo motd=custom > server.properties
+                  gosu 12345:23456 mkdir world
+                  echo saved > world/marker
+                fi
+              done
+              grep -qx custom config/probe.toml
+              grep -qx motd=custom server.properties
+              grep -qx saved world/marker
+            '

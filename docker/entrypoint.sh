@@ -1,26 +1,40 @@
 #!/bin/sh
 # File: docker/entrypoint.sh
 # Created: 2026-12-18
-# Description: Installs the baked server mod set into the writable data volume.
+# Description: Prepares the pack as the Minecraft user before upstream configuration.
 set -eu
 
-mkdir -p /data/mods
-for jar in /data/mods/*.jar; do
-    if [ -f "$jar" ]; then
-        rm -- "$jar"
-    fi
-done
-cp /opt/homelab-modpack/mods/*.jar /data/mods/
+pack=/opt/homelab-modpack
 
-for directory in config defaultconfigs resourcepacks; do
-    if [ -d "/opt/homelab-modpack/$directory" ]; then
-        mkdir -p "/data/$directory"
-        cp -R "/opt/homelab-modpack/$directory/." "/data/$directory/"
-    fi
-done
-
-if [ -f /opt/homelab-modpack/server.properties ]; then
-    cp /opt/homelab-modpack/server.properties /data/server.properties
+if [ ! -w /data ] || [ ! -x /data ]; then
+    echo "Minecraft needs a writable /data for UID $(id -u) and GID $(id -g)" >&2
+    exit 1
 fi
 
-exec /image/scripts/start "$@"
+# Upstream can change the home UID while leaving the old primary group.
+if [ "${SKIP_CHOWN_DATA:-false}" = false ] &&
+    [ "$(stat -c %u /data)" = "$(id -u)" ] &&
+    [ "$(stat -c %g /data)" != "$(id -g)" ]; then
+    chgrp "$(id -g)" /data
+fi
+
+# A directory link keeps the JARs in the image across container upgrades.
+if [ ! -e /data/mods ] && [ ! -L /data/mods ]; then
+    ln -s "$pack/mods" /data/mods
+elif [ ! -d /data/mods ]; then
+    echo "Invalid mods directory in /data" >&2
+    exit 1
+fi
+
+for directory in config defaultconfigs resourcepacks; do
+    if [ -d "$pack/$directory" ]; then
+        mkdir -p "/data/$directory"
+        rsync -r --chmod=Du+rwx,Fu+rw --ignore-existing "$pack/$directory/" "/data/$directory/"
+    fi
+done
+
+if [ -f "$pack/server.properties" ] && [ ! -e /data/server.properties ] && [ ! -L /data/server.properties ]; then
+    install -m 0640 "$pack/server.properties" /data/server.properties
+fi
+
+exec /image/scripts/start-configuration-upstream "$@"

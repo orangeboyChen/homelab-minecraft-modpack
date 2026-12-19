@@ -41,6 +41,10 @@ does not select this prerelease.
 Run `sh -n docker/entrypoint.sh` and `actionlint` for workflow changes. A PR
 must pass `.github/workflows/ci.yml`, including a real modpack build with the
 CLI, archive integrity checks, and a server-image build.
+Run `docker compose config --quiet` and the offline startup check in CI
+when changing the image. Test only with isolated data, never a live world.
+Keep runtime credentials and data out of Git and the Docker build context.
+Preserve existing configuration on restart. Keep EULA acceptance opt-in.
 
 ## Release contract
 

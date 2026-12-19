@@ -10,3 +10,7 @@ coverage.out
 .env
 *.zip
 *.jar
+
+# Local server state and credentials.
+/data/
+.env.*

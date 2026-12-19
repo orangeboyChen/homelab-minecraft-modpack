@@ -1,13 +1,9 @@
 # File: .dockerignore
 # Created: 2026-12-18
 # Description: Keeps development files out of the server image build context.
-.git
-.github
-.ci
-.mcmod
-releases
-dist
-locks
-packspec.json
-README.md
-AGENTS.md
+**
+!docker/
+!docker/entrypoint.sh
+!.release/
+!.release/server/
+!.release/server/**
