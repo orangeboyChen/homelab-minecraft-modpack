@@ -21,6 +21,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Set up Go for actionlint
         uses: actions/setup-go@v5
@@ -169,3 +170,66 @@ jobs:
               grep -qx motd=custom server.properties
               grep -qx saved world/marker
             '
+
+      - name: Set up Java for the game client
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install headless client tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends xvfb xauth libgl1-mesa-dri libglx-mesa0
+          python3 -m venv .ci/launcher
+          .ci/launcher/bin/pip install --only-binary=:all: portablemc==5.0.6
+
+      - name: Join a temporary server with the packaged NeoForge client
+        timeout-minutes: 20
+        env:
+          NEOFORGE: ${{ steps.package.outputs.neoforge_version }}
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          ALSOFT_DRIVERS: 'null'
+        run: |
+          set -euo pipefail
+          game=$(mktemp -d)
+          unzip -q dist/mc-mod-client.zip -d "$game"
+          test -n "$(find "$game/mods" -name '*.jar' -print -quit)"
+          server=$(docker run -d -p 127.0.0.1::25565 -e EULA=TRUE -e ONLINE_MODE=FALSE \
+            -e MEMORY=3G -e VIEW_DISTANCE=4 -e SIMULATION_DISTANCE=4 homelab-minecraft-modpack:ci)
+          cleanup() {
+            if [[ "$?" != 0 ]]; then
+              docker logs --tail 100 "$server" || true
+              tail -c 8000 "$game/launcher.log" || true
+              tail -n 120 "$game/logs/latest.log" || true
+            fi
+            if [[ -n "${client:-}" ]]; then kill -- "-$client" 2>/dev/null || true; fi
+            docker rm -fv "$server" >/dev/null
+          }
+          trap cleanup EXIT
+          port=$(docker port "$server" 25565/tcp)
+          launcher=(.ci/launcher/bin/portablemc start --main-dir "$game" --jvm "$JAVA_HOME/bin/java" "neoforge::$NEOFORGE")
+          "${launcher[@]}" --dry > "$game/launcher.log" 2>&1
+          for _ in {1..120}; do
+            test "$(docker inspect -f '{{.State.Running}}' "$server")" = true
+            if docker exec "$server" mc-health >/dev/null 2>&1; then break; fi
+            sleep 3
+          done
+          docker exec "$server" mc-health
+          docker exec "$server" test -f /data/world/level.dat
+          setsid xvfb-run -a "${launcher[@]}" --username PackSmoke --jvm-arg=-Xmx4G \
+            --resolution 854x480 --join-server 127.0.0.1 --join-server-port "${port##*:}" \
+            >> "$game/launcher.log" 2>&1 &
+          client=$!
+          for _ in {1..120}; do
+            kill -0 "$client"
+            if docker exec "$server" grep -F 'PackSmoke joined the game' /data/logs/latest.log; then
+              sleep 20
+              kill -0 "$client"
+              docker exec "$server" mc-health 2>&1 | grep -w 'online=1'
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "::error::The packaged client did not enter the world"
+          exit 1

@@ -40,7 +40,9 @@ its checksum and GitHub OIDC attestation before running it. GitHub `latest`
 does not select this prerelease.
 Run `sh -n docker/entrypoint.sh` and `actionlint` for workflow changes. A PR
 must pass `.github/workflows/ci.yml`, including a real modpack build with the
-CLI, archive integrity checks, and a server-image build.
+CLI, archive integrity checks, a server-image build and a real client join.
+Keep the CI game test on a disposable server with a loopback port. Never
+apply its offline authentication or EULA settings to the released image.
 Run `docker compose config --quiet` and the offline startup check in CI
 when changing the image. Test only with isolated data, never a live world.
 Keep runtime credentials and data out of Git and the Docker build context.

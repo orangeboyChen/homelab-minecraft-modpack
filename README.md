@@ -101,7 +101,14 @@ The expected client and server archives contain 25 and 20 JARs respectively.
 PR titles, workflow syntax, the pinned mcmod build, both ZIP archives, and a
 local server-image build. An offline container test verifies UID/GID,
 config seeding and restart behavior without accepting the EULA or running
-the game. The same checks run on `main`.
+the game.
+
+A separate step starts the built server image with a fresh world and
+runs the client ZIP under Xvfb with Java 21 and NeoForge. The test requires
+`PackSmoke` to join the game and remain online for 20 seconds. Only the
+disposable CI server uses `EULA=TRUE` and offline authentication on a
+loopback port. No Microsoft credentials or existing worlds are used.
+These checks run on pull requests and on `main`.
 See [AGENTS.md](AGENTS.md) for contribution rules.
 
 ## Manual releases
