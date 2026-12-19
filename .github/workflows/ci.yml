@@ -195,34 +195,50 @@ jobs:
           game=$(mktemp -d)
           unzip -q dist/mc-mod-client.zip -d "$game"
           test -n "$(find "$game/mods" -name '*.jar' -print -quit)"
+          # A new profile otherwise waits on the accessibility screen before Quick Play.
+          printf '%s\n' 'onboardAccessibility:false' 'skipMultiplayerWarning:true' >> "$game/options.txt"
+          echo "Starting a fresh NeoForge $NEOFORGE server and installing the client"
           server=$(docker run -d -p 127.0.0.1::25565 -e EULA=TRUE -e ONLINE_MODE=FALSE \
             -e MEMORY=3G -e VIEW_DISTANCE=4 -e SIMULATION_DISTANCE=4 homelab-minecraft-modpack:ci)
           trap '
-            if [[ "$?" != 0 ]]; then
+            result=$?
+            if [[ -n "${progress:-}" ]]; then kill "$progress" 2>/dev/null || true; fi
+            if [[ "$result" != 0 ]]; then
               docker logs --tail 100 "$server" || true
               tail -c 8000 "$game/launcher.log" || true
-              tail -n 120 "$game/logs/latest.log" || true
+              grep -Ei "quickPlayMultiplayer|Connecting to|Disconnected|Failed to connect" "$game/logs/latest.log" | cut -c1-650 || true
+              tail -n 60 "$game/logs/latest.log" | cut -c1-500 || true
             fi
             if [[ -n "${client:-}" ]]; then kill -- "-$client" 2>/dev/null || true; fi
             docker rm -fv "$server" >/dev/null
           ' EXIT
+          while sleep 15; do
+            echo "Game test after ${SECONDS}s"
+            docker logs --tail 1 "$server" 2>&1 | sed 's/^/Server: /'
+            tail -c 512 "$game/launcher.log" | tr '\r' '\n' | sed '/^$/d' | tail -1 | cut -c1-220 | sed 's/^/Client: /'
+          done &
+          progress=$!
           port=$(docker port "$server" 25565/tcp)
           launcher=(.ci/launcher/bin/portablemc start --main-dir "$game" --jvm "$JAVA_HOME/bin/java" "neoforge::$NEOFORGE")
-          "${launcher[@]}" --dry > "$game/launcher.log" 2>&1
-          for _ in {1..120}; do
+          timeout 6m "${launcher[@]}" --dry > "$game/launcher.log" 2>&1
+          echo "Client installed. Waiting for server readiness"
+          for _ in {1..90}; do
             test "$(docker inspect -f '{{.State.Running}}' "$server")" = true
             if docker exec "$server" mc-health >/dev/null 2>&1; then break; fi
             sleep 3
           done
           docker exec "$server" mc-health
           docker exec "$server" test -f /data/world/level.dat
+          echo "World created. Launching PackSmoke on $port"
           setsid xvfb-run -a "${launcher[@]}" --username PackSmoke --jvm-arg=-Xmx4G \
             --resolution 854x480 --join-server 127.0.0.1 --join-server-port "${port##*:}" \
             >> "$game/launcher.log" 2>&1 &
           client=$!
-          for _ in {1..120}; do
-            kill -0 "$client"
+          for _ in {1..80}; do
+            test "$(docker inspect -f '{{.State.Running}}' "$server")" = true
+            kill -0 "$client" || { echo "::error::Client exited before joining"; exit 1; }
             if docker exec "$server" grep -F 'PackSmoke joined the game' /data/logs/latest.log; then
+              echo "Checking that the client stays online for 20 seconds"
               sleep 20
               kill -0 "$client"
               docker exec "$server" mc-health 2>&1 | grep -w 'online=1'
