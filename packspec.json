@@ -201,8 +201,8 @@
       "source": {
         "type": "github-release",
         "repo": "orangeboyChen/mc-server-enhanced-mod",
-        "tag": "v1.0.3",
-        "assetPattern": "serverenhancedmod-*.jar"
+        "tag": "v1.0.4",
+        "assetPattern": "serverenhancedmod-{loader}-{mcVersion}-*.jar"
       }
     },
     "sodium": {

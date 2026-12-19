@@ -35,7 +35,7 @@ and release automation for the Minecraft modpack. Read this file,
 ## Checks before a PR
 
 Run the pinned mcmod CLI's `validate` and `build --build-type all` commands.
-Both workflows install `v0.1.1-canary.1` from the mcmod CLI Release and verify
+Both workflows install `v0.1.1-canary.2` from the mcmod CLI Release and verify
 its checksum and GitHub OIDC attestation before running it. GitHub `latest`
 does not select this prerelease.
 Run `sh -n docker/entrypoint.sh` and `actionlint` for workflow changes. A PR

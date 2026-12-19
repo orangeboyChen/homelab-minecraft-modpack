@@ -51,7 +51,7 @@ jobs:
       - name: Install pinned mcmod CLI release
         env:
           GH_TOKEN: ${{ github.token }}
-          MCMOD_RELEASE_TAG: v0.1.1-canary.1
+          MCMOD_RELEASE_TAG: v0.1.1-canary.2
         run: |
           set -euo pipefail
           mkdir -p .ci/bin .ci/mcmod-release
@@ -79,13 +79,15 @@ jobs:
           loader=$(jq -er '.loaderName[0] | split(":")[0]' packspec.json)
           lock="locks/dependencies/$mc-$loader.json"
           .ci/bin/mcmod validate --lock "$lock"
-          jq -e --arg mc "$mc" --arg loader "$loader" '
+          jq -e --arg mc "$mc" --arg loader "$loader" --slurpfile spec packspec.json '
+            $spec[0].mods["server-enhanced-mod"].source as $source |
+            .mods["server-enhanced-mod"] as $mod |
             .minecraftVersion == $mc and .loader == $loader and
-            (.mods["server-enhanced-mod"].source | if .tag == "v1.0.3" then
-              $mc == "1.21.1" and $loader == "neoforge" and .assetName == "serverenhancedmod-1.0.3.jar"
-            else
-              .assetName | startswith("serverenhancedmod-" + $loader + "-" + $mc + "-")
-            end)' "$lock" || {
+            $mod.scope == "server" and $mod.source.tag == $source.tag and
+            $mod.source.repo == $source.repo and
+            $mod.source.fileName == $mod.source.assetName and
+            $mod.source.assetName == ("serverenhancedmod-" + $loader + "-" + $mc + "-" + ($source.tag | ltrimstr("v")) + ".jar")
+          ' "$lock" || {
               echo "::error::Select a Server Enhanced Mod release built for $mc / $loader and refresh the lock"
               exit 1
             }

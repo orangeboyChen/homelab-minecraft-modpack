@@ -8,14 +8,14 @@ Description: Explains the modpack specification, checks, and release artifacts.
 
 Minecraft 1.21.1 / NeoForge 21.1.219 pack with 19 shared mods, six client
 mods and one server mod. The lock pins 25 CurseForge files and Server
-Enhanced Mod from GitHub Releases. The server archive matches the 20
-active JARs from the reference server by name and SHA-256.
+Enhanced Mod from GitHub Releases. The 19 shared JARs match the reference
+server by filename and SHA-256. The server pack upgrades Server Enhanced
+Mod to v1.0.4.
 
-Server Enhanced Mod v1.0.3 predates Minecraft-specific filenames. This
-pack only accepts that legacy asset on NeoForge for Minecraft 1.21.1.
-When upgrading, select a published tag with a matching build, use
-`serverenhancedmod-{loader}-{mcVersion}-*.jar` as its `assetPattern`,
-and run `mcmod lock` again. Review the selected files before committing.
+Server Enhanced Mod uses the release asset pattern
+`serverenhancedmod-{loader}-{mcVersion}-*.jar`. When changing Minecraft
+or the loader, choose a tag that publishes a matching JAR, run
+`mcmod lock` and review the selected files before committing.
 
 ## Run the server
 
@@ -79,7 +79,7 @@ stable. Test Minecraft version changes on a copy of the world first.
 ## Local checks
 
 Both GitHub Actions workflows use the published mcmod CLI
-`v0.1.1-canary.1`, with checksum and OIDC attestation verification. Run the
+`v0.1.1-canary.2`, with checksum and OIDC attestation verification. Run the
 same CLI locally to check the pack:
 
 ```sh
