@@ -10,7 +10,7 @@ Minecraft 1.21.1 / NeoForge 21.1.219 pack with 19 shared mods, six client
 mods and one server mod. The lock pins 25 CurseForge files and Server
 Enhanced Mod from GitHub Releases. The 19 shared JARs match the reference
 server by filename and SHA-256. The server pack upgrades Server Enhanced
-Mod to v1.0.4.
+Mod to v1.0.5.
 
 Server Enhanced Mod uses the release asset pattern
 `serverenhancedmod-{loader}-{mcVersion}-*.jar`. When changing Minecraft
