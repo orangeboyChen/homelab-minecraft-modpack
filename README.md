@@ -6,11 +6,16 @@ Description: Explains the modpack specification, checks, and release artifacts.
 
 # homelab-minecraft-modpack
 
-Minecraft 1.21.1 / NeoForge 21.1.219 modpack, currently with 23 pinned
-CurseForge mods. `packspec.json` lists the projects, and the committed lock
-selects the exact CurseForge files. The lock was identified from all 23
-original JAR fingerprints. Running `mcmod lock` again may select newer files,
-so review any changed IDs before replacing the lock.
+Minecraft 1.21.1 / NeoForge 21.1.219 pack with 19 shared mods, six client
+mods and one server mod. The lock pins 25 CurseForge files and Server
+Enhanced Mod from GitHub Releases. The server archive matches the 20
+active JARs from the reference server by name and SHA-256.
+
+Server Enhanced Mod v1.0.3 predates Minecraft-specific filenames. This
+pack only accepts that legacy asset on NeoForge for Minecraft 1.21.1.
+When upgrading, select a published tag with a matching build, use
+`serverenhancedmod-{loader}-{mcVersion}-*.jar` as its `assetPattern`,
+and run `mcmod lock` again. Review the selected files before committing.
 
 ## Local checks
 
@@ -29,7 +34,7 @@ CI checks both generated ZIPs and prepares stable release assets named
 server ZIP contents under `.release/server/` for the Docker build. Generated
 downloads, archives, and image contents are ignored by Git.
 
-The pinned CLI built a 23-JAR client ZIP and a 16-JAR server ZIP from the
+The pinned CLI built a 25-JAR client ZIP and a 20-JAR server ZIP from the
 committed lock. Both ZIPs passed integrity checks. This checks the archives,
 not Minecraft runtime behavior.
 

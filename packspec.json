@@ -64,6 +64,14 @@
         "query": "create"
       }
     },
+    "create-aeronautics": {
+      "name": "Create Aeronautics",
+      "scope": "shared",
+      "source": {
+        "type": "curseforge",
+        "query": "create-aeronautics"
+      }
+    },
     "create-crafts-additions": {
       "name": "Create Crafts & Additions",
       "scope": "shared",
@@ -130,7 +138,7 @@
     },
     "jei": {
       "name": "Just Enough Items (JEI)",
-      "scope": "client",
+      "scope": "shared",
       "source": {
         "type": "curseforge",
         "query": "jei"
@@ -174,6 +182,27 @@
       "source": {
         "type": "curseforge",
         "query": "pineapple-delight"
+      }
+    },
+    "sable": {
+      "name": "Sable",
+      "scope": "shared",
+      "source": {
+        "type": "curseforge",
+        "query": "sable"
+      }
+    },
+    "server-enhanced-mod": {
+      "name": "Server Enhanced Mod",
+      "scope": "server",
+      "loader": [
+        "neoforge"
+      ],
+      "source": {
+        "type": "github-release",
+        "repo": "orangeboyChen/mc-server-enhanced-mod",
+        "tag": "v1.0.3",
+        "assetPattern": "serverenhancedmod-*.jar"
       }
     },
     "sodium": {

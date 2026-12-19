@@ -107,7 +107,20 @@ jobs:
       - name: Validate and build pinned pack
         run: |
           .ci/bin/mcmod validate
-          .ci/bin/mcmod validate --lock locks/dependencies/1.21.1-neoforge.json
+          mc=$(jq -er '.minecraftVersion' packspec.json)
+          loader=$(jq -er '.loaderName[0] | split(":")[0]' packspec.json)
+          lock="locks/dependencies/$mc-$loader.json"
+          .ci/bin/mcmod validate --lock "$lock"
+          jq -e --arg mc "$mc" --arg loader "$loader" '
+            .minecraftVersion == $mc and .loader == $loader and
+            (.mods["server-enhanced-mod"].source | if .tag == "v1.0.3" then
+              $mc == "1.21.1" and $loader == "neoforge" and .assetName == "serverenhancedmod-1.0.3.jar"
+            else
+              .assetName | startswith("serverenhancedmod-" + $loader + "-" + $mc + "-")
+            end)' "$lock" || {
+              echo "::error::Select a Server Enhanced Mod release built for $mc / $loader and refresh the lock"
+              exit 1
+            }
           .ci/bin/mcmod build --build-type all
 
       - name: Stage stable release assets and server image contents

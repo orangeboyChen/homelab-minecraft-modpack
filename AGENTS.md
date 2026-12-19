@@ -6,7 +6,7 @@ Description: Repository rules for the homelab Minecraft modpack.
 
 # Agent and contributor rules
 
-This repository contains the source specification, pinned CurseForge lock,
+This repository contains the source specification, pinned dependency lock,
 and release automation for the Minecraft modpack. Read this file,
 `README.md`, and the files you intend to change before editing.
 
@@ -21,9 +21,9 @@ and release automation for the Minecraft modpack. Read this file,
 
 ## Pack data
 
-- `packspec.json` contains editable CurseForge project slugs, never resolved
+- `packspec.json` contains CurseForge slugs and GitHub Release selectors, never resolved
   project IDs, file IDs, API keys, or local JAR paths.
-- `locks/dependencies/` pins exact CurseForge files and may be committed.
+- `locks/dependencies/` pins exact CurseForge files and GitHub assets and may be committed.
 - Update the spec and lock together when changing mods. Confirm a new lock's
   project and file IDs before replacing the existing lock: `mcmod lock` may
   select newer files.
