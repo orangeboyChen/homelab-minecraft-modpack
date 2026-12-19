@@ -86,8 +86,8 @@ mcmod validate --lock locks/dependencies/1.21.1-neoforge.json
 mcmod build --build-type all
 ```
 
-CI checks both generated ZIPs and prepares stable release assets named
-`mc-mod-client.zip`, `mc-mod-server.zip`, and `modlist.md`. It stages the
+CI checks both generated ZIPs and prepares `mc-mod-client.zip`,
+`mc-mod-server.zip`, `modlist.md`, and `modpack-manifest.json`. It stages the
 server ZIP contents under `.release/server/` for the Docker build. Generated
 downloads, archives, and image contents are ignored by Git.
 
@@ -128,9 +128,16 @@ with GitHub-generated release notes and these exact asset names on every release
 - `mc-mod-client.zip`
 - `mc-mod-server.zip`
 - `modlist.md`
+- `modpack-manifest.json`
+
+The manifest is generated from the packaged ZIPs and includes the pack,
+Minecraft, and NeoForge versions. Each client and server entry lists its
+archive name and packaged mods with their names, JAR filenames, and declared
+versions. A JAR without a declared version is listed with a null version.
 
 Once a release exists, the stable links are:
 
 - [Latest client module pack](https://github.com/orangeboyChen/homelab-minecraft-modpack/releases/latest/download/mc-mod-client.zip)
 - [Latest server module pack](https://github.com/orangeboyChen/homelab-minecraft-modpack/releases/latest/download/mc-mod-server.zip)
 - [Latest mod list](https://github.com/orangeboyChen/homelab-minecraft-modpack/releases/latest/download/modlist.md)
+- [Latest release metadata](https://github.com/orangeboyChen/homelab-minecraft-modpack/releases/latest/download/modpack-manifest.json)

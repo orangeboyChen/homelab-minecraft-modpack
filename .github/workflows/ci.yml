@@ -112,6 +112,8 @@ jobs:
           mkdir -p dist .release/server
           cp "$client_archive" dist/mc-mod-client.zip
           cp "$server_archive" dist/mc-mod-server.zip
+          python3 .github/scripts/write-release-metadata.py packspec.json \
+            "locks/dependencies/${mc_version}-${loader}.json" dist
           unzip -q "$server_archive" -d .release/server
           jq -r '["# Mod list", "", "| Mod | Scope | JAR |", "| --- | --- | --- |"][], (.mods | to_entries | sort_by(.key)[] | "| \(.value.name) | \(.value.scope) | \(.value.source.fileName) |")' \
             "locks/dependencies/${mc_version}-${loader}.json" > dist/modlist.md
