@@ -5,7 +5,6 @@ FROM itzg/minecraft-server:java21
 
 ARG MC_VERSION
 ARG NEOFORGE_VERSION
-ARG PACK_VERSION
 
 ENV TYPE=NEOFORGE \
     VERSION=${MC_VERSION} \
@@ -13,6 +12,18 @@ ENV TYPE=NEOFORGE \
     OVERRIDE_SERVER_PROPERTIES=false \
     ENABLE_RCON=false \
     UMASK=0027
+
+# Install outside /data so a runtime volume cannot hide the bundled files.
+RUN mkdir -p /opt/neoforge-runtime && \
+    mc-image-helper install-neoforge \
+      --minecraft-version="$MC_VERSION" \
+      --neoforge-version="$NEOFORGE_VERSION" \
+      --output-directory=/opt/neoforge-runtime && \
+    test -s /opt/neoforge-runtime/.neoforge-manifest.json && \
+    test -s /opt/neoforge-runtime/run.sh && \
+    printf '%s\n' "$MC_VERSION" "$NEOFORGE_VERSION" > /opt/neoforge-runtime/versions
+
+ARG PACK_VERSION
 
 LABEL org.opencontainers.image.title="homelab-minecraft-modpack" \
       org.opencontainers.image.version="${PACK_VERSION}"

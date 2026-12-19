@@ -5,6 +5,8 @@
 set -eu
 
 pack=/opt/homelab-modpack
+runtime=/opt/neoforge-runtime
+manifest=.neoforge-manifest.json
 
 if [ ! -w /data ] || [ ! -x /data ]; then
     echo "Minecraft needs a writable /data for UID $(id -u) and GID $(id -g)" >&2
@@ -16,6 +18,21 @@ if [ "${SKIP_CHOWN_DATA:-false}" = false ] &&
     [ "$(stat -c %u /data)" = "$(id -u)" ] &&
     [ "$(stat -c %g /data)" != "$(id -g)" ]; then
     chgrp "$(id -g)" /data
+fi
+
+# Seed the bundled runtime before itzg checks for an existing installation.
+if [ "${TYPE:-}" = NEOFORGE ] && [ -z "${NEOFORGE_INSTALLER:-}" ] && \
+    [ "${NEOFORGE_FORCE_REINSTALL:-false}" = false ] && \
+    printf '%s\n' "${VERSION:-}" "${NEOFORGE_VERSION:-}" | cmp -s "$runtime/versions" -
+then
+    if ! cmp -s "$runtime/$manifest" "/data/$manifest" || \
+        ! cmp -s "$runtime/run.sh" /data/run.sh || \
+        [ ! -s "/data/libraries/net/neoforged/neoforge/$NEOFORGE_VERSION/unix_args.txt" ]
+    then
+        rsync -rt --chmod=Du+rwx,Fu+rw "$runtime/libraries/" /data/libraries/
+        install -m 0750 "$runtime/run.sh" /data/run.sh
+        install -m 0640 "$runtime/$manifest" "/data/$manifest"
+    fi
 fi
 
 # A directory link keeps the JARs in the image across container upgrades.

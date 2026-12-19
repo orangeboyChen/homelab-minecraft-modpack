@@ -41,8 +41,9 @@ docker compose up -d
 docker compose logs -f minecraft
 ```
 
-The first start downloads NeoForge and Minecraft. Wait for `Done` and
-check `docker compose exec minecraft mc-health`. Allow TCP and UDP on
+The image includes the pinned NeoForge and Minecraft server runtime. On first
+start it seeds the runtime into `data/`, where subsequent starts reuse it.
+Wait for `Done` and check `docker compose exec minecraft mc-health`. Allow TCP and UDP on
 25565 for Minecraft and Sable. The Compose file publishes both ports on
 all host interfaces. RCON is disabled by default and metrics stay internal.
 
