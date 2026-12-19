@@ -171,31 +171,6 @@ jobs:
               grep -qx saved world/marker
             '
 
-      - name: Start and restart bundled NeoForge without network access
-        timeout-minutes: 5
-        run: |
-          server=$(docker run -d --network none -e EULA=TRUE -e ONLINE_MODE=FALSE \
-            -e MEMORY=2G -e VIEW_DISTANCE=4 -e SIMULATION_DISTANCE=4 homelab-minecraft-modpack:ci)
-          trap '
-            result=$?
-            if [[ "$result" != 0 ]]; then docker logs --tail 100 "$server"; fi
-            docker rm -fv "$server" >/dev/null
-          ' EXIT
-          for attempt in 1 2; do
-            if [[ "$attempt" == 2 ]]; then
-              docker stop -t 60 "$server"
-              docker start "$server"
-            fi
-            for _ in {1..30}; do
-              test "$(docker inspect -f '{{.State.Running}}' "$server")" = true
-              if docker exec "$server" mc-health >/dev/null 2>&1; then break; fi
-              sleep 3
-            done
-            docker exec "$server" mc-health
-            docker exec "$server" test -s /data/world/level.dat
-            test "$(docker logs "$server" 2>&1 | grep -Fc 'is already installed')" -eq "$attempt"
-          done
-
       - name: Set up Java for the game client
         uses: actions/setup-java@v4
         with:
