@@ -3,7 +3,7 @@
   "serverPackName": "mc-mod",
   "minecraftVersion": "1.21.1",
   "loaderName": [
-    "neoforge:21.1.219"
+    "neoforge:21.1.268"
   ],
   "packVersion": "1.21.1-1",
   "author": "orangeboyChen",
@@ -158,6 +158,14 @@
       "source": {
         "type": "curseforge",
         "query": "libipn"
+      }
+    },
+    "mezzconfig": {
+      "name": "MezzConfig",
+      "scope": "shared",
+      "source": {
+        "type": "curseforge",
+        "query": "mezzconfig"
       }
     },
     "my-nethers-delight": {
