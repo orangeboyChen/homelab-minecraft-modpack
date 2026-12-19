@@ -3,7 +3,7 @@
   "serverPackName": "mc-mod",
   "minecraftVersion": "1.21.1",
   "loaderName": [
-    "neoforge:21.1.219"
+    "neoforge:21.1.268"
   ],
   "packVersion": "1.21.1-1",
   "author": "orangeboyChen",
@@ -160,6 +160,14 @@
         "query": "libipn"
       }
     },
+    "mezzconfig": {
+      "name": "MezzConfig",
+      "scope": "shared",
+      "source": {
+        "type": "curseforge",
+        "query": "mezzconfig"
+      }
+    },
     "my-nethers-delight": {
       "name": "My Nether's Delight",
       "scope": "shared",
@@ -201,7 +209,7 @@
       "source": {
         "type": "github-release",
         "repo": "orangeboyChen/mc-server-enhanced-mod",
-        "tag": "v1.0.4",
+        "tag": "v1.0.5",
         "assetPattern": "serverenhancedmod-{loader}-{mcVersion}-*.jar"
       }
     },
