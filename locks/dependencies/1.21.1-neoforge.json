@@ -391,17 +391,17 @@
       "name": "Server Enhanced Mod",
       "scope": "server",
       "identity": {
-        "source": "github-release:serverenhancedmod-neoforge-1.21.1-1.0.4.jar",
+        "source": "github-release:serverenhancedmod-neoforge-1.21.1-1.0.5.jar",
         "confidence": "source-only"
       },
       "source": {
         "type": "github-release",
-        "fileName": "serverenhancedmod-neoforge-1.21.1-1.0.4.jar",
+        "fileName": "serverenhancedmod-neoforge-1.21.1-1.0.5.jar",
         "repo": "orangeboyChen/mc-server-enhanced-mod",
-        "tag": "v1.0.4",
-        "assetName": "serverenhancedmod-neoforge-1.21.1-1.0.4.jar"
+        "tag": "v1.0.5",
+        "assetName": "serverenhancedmod-neoforge-1.21.1-1.0.5.jar"
       },
-      "hash": "fe9cfeffd2c6cbb69ed25dae6a8fada3"
+      "hash": "aae14e859f26439ce866142b7cf9cc93"
     },
     "sodium": {
       "name": "Sodium",
