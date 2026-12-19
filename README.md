@@ -41,8 +41,9 @@ docker compose up -d
 docker compose logs -f minecraft
 ```
 
-The first start downloads NeoForge and Minecraft. Wait for `Done` and
-check `docker compose exec minecraft mc-health`. Allow TCP and UDP on
+The image includes the pinned NeoForge and Minecraft server runtime. On first
+start it seeds the runtime into `data/`, where subsequent starts reuse it.
+Wait for `Done` and check `docker compose exec minecraft mc-health`. Allow TCP and UDP on
 25565 for Minecraft and Sable. The Compose file publishes both ports on
 all host interfaces. RCON is disabled by default and metrics stay internal.
 
@@ -99,7 +100,8 @@ The expected client and server archives contain 26 and 21 JARs respectively.
 PR titles, workflow syntax, the pinned mcmod build, both ZIP archives, and a
 local server-image build. An offline container test verifies UID/GID,
 config seeding and restart behavior without accepting the EULA or running
-the game.
+the game. Another check boots the game with an empty data volume and then
+restarts it, with networking disabled throughout.
 
 A separate step starts the built server image with a fresh world and
 runs the client ZIP under Xvfb with Java 21 and NeoForge. The test requires
