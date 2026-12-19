@@ -47,19 +47,19 @@ See [AGENTS.md](AGENTS.md) for contribution rules.
 
 ## Manual releases
 
-Run the **Release modpack** workflow on `main`. Enter an explicit version such
-as `v1.0.3`, or leave it empty and select `major`, `minor`, or `patch`. An
-explicit version takes priority. With no existing release tag, the bump starts
-from `packVersion` in `packspec.json`; afterward it starts from the greater of
-that version and the latest stable tag. Major resets minor and patch to zero;
-minor resets patch to zero. The workflow stages `packVersion` for the build
-without changing the committed spec.
+Run **Release modpack** on `main`. Leave the number empty to publish the
+next release for the Minecraft version in `packspec.json`. The sequence
+starts at 1 for each game version. An optional positive integer must
+exceed the highest number already tagged for that game version.
+For example, after `v1.21.1-9`, the next tag is `v1.21.1-10`. The first
+release for 1.21.2 would be `v1.21.2-1`. The workflow stages the selected
+version in `packVersion` without changing the committed spec.
 
 The workflow pushes the server image to
-`ghcr.io/orangeboychen/homelab-minecraft-modpack:X.Y.Z` first. The image is
+`ghcr.io/orangeboychen/homelab-minecraft-modpack:1.21.1-10` first. The image is
 based on `itzg/minecraft-server:java21`, runs NeoForge, and refreshes the
 managed JARs in `/data/mods` at startup. Set `EULA=TRUE` when running it.
-After the image push succeeds, the workflow creates GitHub Release `vX.Y.Z`
+After the image push succeeds, the workflow creates GitHub Release `v1.21.1-10`
 with GitHub-generated release notes and these exact asset names on every release:
 
 - `mc-mod-client.zip`

@@ -44,12 +44,9 @@ CLI, archive integrity checks, and a server-image build.
 
 ## Release contract
 
-- Manual releases run only from `main`. A supplied `vX.Y.Z` version takes
-  precedence over the bump selector. Otherwise, bump `major`, `minor`, or
-  `patch` from the greater of the latest stable tag and `packVersion`.
-- `major` increments X and resets Y/Z; `minor` increments Y and resets Z;
-  `patch` increments Z. An explicit version must exceed the latest stable tag.
-- Release tags use `vX.Y.Z`; GHCR image tags use `X.Y.Z` without `v`.
+- Manual releases run only from `main`. Use `v<MC>-<number>` for GitHub and
+  `<MC>-<number>` for GHCR. Start at 1 for each Minecraft version and
+  increment its highest number by one unless a higher number is supplied.
 - The stable asset names for every release are `mc-mod-client.zip`,
   `mc-mod-server.zip`, and `modlist.md`. Keep these exact names so
   `/releases/latest/download/<asset>` remains valid across versions.
