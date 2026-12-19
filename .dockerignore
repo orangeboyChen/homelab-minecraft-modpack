@@ -1,0 +1,9 @@
+# File: .dockerignore
+# Created: 2026-12-18
+# Description: Keeps development files out of the server image build context.
+**
+!docker/
+!docker/entrypoint.sh
+!.release/
+!.release/server/
+!.release/server/**

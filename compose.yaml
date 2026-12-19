@@ -1,0 +1,17 @@
+# File: compose.yaml
+# Created: 2026-12-19
+# Description: Runs the server with a persistent data directory.
+services:
+  minecraft:
+    image: ${MINECRAFT_IMAGE:-ghcr.io/orangeboychen/homelab-minecraft-modpack:1.21.1-1}
+    environment:
+      EULA: "${EULA:-FALSE}"
+      UID: "${MC_UID:-1000}"
+      GID: "${MC_GID:-1000}"
+      MEMORY: "${MC_MEMORY:-4G}"
+    volumes:
+      - ./data:/data
+    ports:
+      - "25565:25565/tcp"
+      - "25565:25565/udp"
+    stop_grace_period: 2m

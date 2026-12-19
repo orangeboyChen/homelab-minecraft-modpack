@@ -1,0 +1,250 @@
+# File: .github/workflows/ci.yml
+# Created: 2026-12-18
+# Description: Checks PR conventions, pinned mod archives, and the server image.
+name: PR checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify pack and server image
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Check out pack repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Go for actionlint
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.26'
+          cache: false
+
+      - name: Check PR title and commits
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          subject_re='^(feat|fix|docs|test|refactor|perf|chore|ci|build|style|revert)(\([a-z0-9-]+\))?!?: [A-Za-z][ -~]*$'
+          while IFS= read -r subject; do
+            if [[ ! "$subject" =~ $subject_re ]]; then
+              echo "Invalid Conventional Commit subject: $subject" >&2
+              exit 1
+            fi
+          done < <(printf '%s\n' "$PR_TITLE"; git log --format=%s "$BASE_SHA..$HEAD_SHA")
+
+      - name: Check workflow and shell syntax
+        run: |
+          go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.7
+          sh -n docker/entrypoint.sh
+
+      - name: Install pinned mcmod CLI release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MCMOD_RELEASE_TAG: v0.1.1-canary.2
+        run: |
+          set -euo pipefail
+          mkdir -p .ci/bin .ci/mcmod-release
+          gh release download "$MCMOD_RELEASE_TAG" \
+            --repo orangeboyChen/mcmod-cli \
+            --dir .ci/mcmod-release \
+            --pattern mcmod_linux_amd64.tar.gz \
+            --pattern mcmod_checksums.txt \
+            --pattern mcmod_attestation.json
+          (
+            cd .ci/mcmod-release
+            grep -E '  mcmod_linux_amd64[.]tar[.]gz$' mcmod_checksums.txt | sha256sum -c -
+            gh attestation verify mcmod_linux_amd64.tar.gz \
+              --repo orangeboyChen/mcmod-cli \
+              --signer-workflow orangeboyChen/mcmod-cli/.github/workflows/release.yml \
+              --bundle mcmod_attestation.json
+          )
+          tar -xzf .ci/mcmod-release/mcmod_linux_amd64.tar.gz -C .ci/bin mcmod
+          .ci/bin/mcmod version
+
+      - name: Validate and build pinned pack
+        run: |
+          .ci/bin/mcmod validate
+          mc=$(jq -er '.minecraftVersion' packspec.json)
+          loader=$(jq -er '.loaderName[0] | split(":")[0]' packspec.json)
+          lock="locks/dependencies/$mc-$loader.json"
+          .ci/bin/mcmod validate --lock "$lock"
+          jq -e --arg mc "$mc" --arg loader "$loader" --slurpfile spec packspec.json '
+            $spec[0].mods["server-enhanced-mod"].source as $source |
+            .mods["server-enhanced-mod"] as $mod |
+            .minecraftVersion == $mc and .loader == $loader and
+            $mod.scope == "server" and $mod.source.tag == $source.tag and
+            $mod.source.repo == $source.repo and
+            $mod.source.fileName == $mod.source.assetName and
+            $mod.source.assetName == ("serverenhancedmod-" + $loader + "-" + $mc + "-" + ($source.tag | ltrimstr("v")) + ".jar")
+          ' "$lock" || {
+              echo "::error::Select a Server Enhanced Mod release built for $mc / $loader and refresh the lock"
+              exit 1
+            }
+          .ci/bin/mcmod build --build-type all
+
+      - name: Stage release assets and server image contents
+        id: package
+        run: |
+          pack_name=$(jq -r '.packName' packspec.json)
+          server_pack_name=$(jq -r '.serverPackName // .packName' packspec.json)
+          pack_version=$(jq -r '.packVersion' packspec.json)
+          mc_version=$(jq -r '.minecraftVersion' packspec.json)
+          loader=$(jq -r '.loaderName[0] | split(":")[0]' packspec.json)
+          loader_version=$(jq -r '.loaderName[0] | split(":")[1]' packspec.json)
+          test "$loader" = neoforge
+          client_archive="releases/v${pack_version}/${pack_name}-${mc_version}-${loader}-${loader_version}-client.zip"
+          server_archive="releases/v${pack_version}/${server_pack_name}-${mc_version}-${loader}-${loader_version}-server.zip"
+          unzip -tqq "$client_archive"
+          unzip -tqq "$server_archive"
+          rm -rf .release/server
+          mkdir -p dist .release/server
+          cp "$client_archive" dist/mc-mod-client.zip
+          cp "$server_archive" dist/mc-mod-server.zip
+          unzip -q "$server_archive" -d .release/server
+          jq -r '["# Mod list", "", "| Mod | Scope | JAR |", "| --- | --- | --- |"][], (.mods | to_entries | sort_by(.key)[] | "| \(.value.name) | \(.value.scope) | \(.value.source.fileName) |")' \
+            "locks/dependencies/${mc_version}-${loader}.json" > dist/modlist.md
+          {
+            echo "mc_version=$mc_version"
+            echo "neoforge_version=$loader_version"
+            echo "pack_version=$pack_version"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Build server image without publishing
+        env:
+          MC_VERSION: ${{ steps.package.outputs.mc_version }}
+          NEOFORGE_VERSION: ${{ steps.package.outputs.neoforge_version }}
+          PACK_VERSION: ${{ steps.package.outputs.pack_version }}
+        run: |
+          docker build . --tag homelab-minecraft-modpack:ci \
+            --build-arg MC_VERSION="$MC_VERSION" \
+            --build-arg NEOFORGE_VERSION="$NEOFORGE_VERSION" \
+            --build-arg PACK_VERSION="$PACK_VERSION"
+
+      - name: Verify server data permissions and restart behavior
+        run: |
+          docker compose config --quiet
+          docker run --rm --network none -e UID=12345 -e GID=23456 \
+            --entrypoint sh homelab-minecraft-modpack:ci -ec '
+              pack=/opt/homelab-modpack
+              mkdir -p "$pack/config" "$pack/defaultconfigs"
+              echo default > "$pack/config/probe.toml"
+              echo template > "$pack/defaultconfigs/probe.toml"
+              echo motd=initial > "$pack/server.properties"
+
+              for attempt in 1 2; do
+                if /image/scripts/start > /tmp/start.log 2>&1; then exit 1; fi
+                grep -q "Please accept the Minecraft EULA" /tmp/start.log || { cat /tmp/start.log; exit 1; }
+                test "$(stat -c %u:%g /data)" = 12345:23456
+                test "$(readlink /data/mods)" = "$pack/mods"
+                test "$(stat -c %u:%g config/probe.toml)" = 12345:23456
+                gosu 12345:23456 test -w config/probe.toml
+                gosu 12345:23456 test -w server.properties
+                gosu 12345:23456 test -w defaultconfigs/probe.toml
+                gosu 12345:23456 test ! -w mods
+                for jar in "$pack"/mods/*.jar; do
+                  gosu 12345:23456 test -r "mods/${jar##*/}"
+                done
+                if [ "$attempt" = 1 ]; then
+                  grep -qx default config/probe.toml
+                  grep -qx template defaultconfigs/probe.toml
+                  grep -qx motd=initial server.properties
+                  echo custom > config/probe.toml
+                  echo motd=custom > server.properties
+                  gosu 12345:23456 mkdir world
+                  echo saved > world/marker
+                fi
+              done
+              grep -qx custom config/probe.toml
+              grep -qx motd=custom server.properties
+              grep -qx saved world/marker
+            '
+
+      - name: Set up Java for the game client
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install headless client tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends xvfb xauth libgl1-mesa-dri libglx-mesa0
+          python3 -m venv .ci/launcher
+          .ci/launcher/bin/pip install --only-binary=:all: portablemc==5.0.6
+
+      - name: Join a temporary server with the packaged NeoForge client
+        timeout-minutes: 20
+        env:
+          NEOFORGE: ${{ steps.package.outputs.neoforge_version }}
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          ALSOFT_DRIVERS: 'null'
+        run: |
+          set -euo pipefail
+          game=$(mktemp -d)
+          unzip -q dist/mc-mod-client.zip -d "$game"
+          test -n "$(find "$game/mods" -name '*.jar' -print -quit)"
+          # A new profile otherwise waits on the accessibility screen before Quick Play.
+          printf '%s\n' 'onboardAccessibility:false' 'skipMultiplayerWarning:true' >> "$game/options.txt"
+          echo "Starting a fresh NeoForge $NEOFORGE server and installing the client"
+          server=$(docker run -d -p 127.0.0.1::25565 -e EULA=TRUE -e ONLINE_MODE=FALSE \
+            -e MEMORY=3G -e VIEW_DISTANCE=4 -e SIMULATION_DISTANCE=4 homelab-minecraft-modpack:ci)
+          trap '
+            result=$?
+            if [[ -n "${progress:-}" ]]; then kill "$progress" 2>/dev/null || true; fi
+            if [[ "$result" != 0 ]]; then
+              docker logs --tail 100 "$server" || true
+              tail -c 8000 "$game/launcher.log" || true
+              grep -Ei "quickPlayMultiplayer|Connecting to|Disconnected|Failed to connect" "$game/logs/latest.log" | cut -c1-650 || true
+              tail -n 60 "$game/logs/latest.log" | cut -c1-500 || true
+            fi
+            if [[ -n "${client:-}" ]]; then kill -- "-$client" 2>/dev/null || true; fi
+            docker rm -fv "$server" >/dev/null
+          ' EXIT
+          while sleep 15; do
+            echo "Game test after ${SECONDS}s"
+            docker logs --tail 1 "$server" 2>&1 | sed 's/^/Server: /'
+            tail -c 512 "$game/launcher.log" | tr '\r' '\n' | sed '/^$/d' | tail -1 | cut -c1-220 | sed 's/^/Client: /'
+          done &
+          progress=$!
+          port=$(docker port "$server" 25565/tcp)
+          launcher=(.ci/launcher/bin/portablemc start --main-dir "$game" --jvm "$JAVA_HOME/bin/java" "neoforge::$NEOFORGE")
+          timeout 6m "${launcher[@]}" --dry > "$game/launcher.log" 2>&1
+          echo "Client installed. Waiting for server readiness"
+          for _ in {1..90}; do
+            test "$(docker inspect -f '{{.State.Running}}' "$server")" = true
+            if docker exec "$server" mc-health >/dev/null 2>&1; then break; fi
+            sleep 3
+          done
+          docker exec "$server" mc-health
+          docker exec "$server" test -f /data/world/level.dat
+          echo "World created. Launching PackSmoke on $port"
+          setsid xvfb-run -a "${launcher[@]}" --username PackSmoke --jvm-arg=-Xmx4G \
+            --resolution 854x480 --join-server 127.0.0.1 --join-server-port "${port##*:}" \
+            >> "$game/launcher.log" 2>&1 &
+          client=$!
+          for _ in {1..80}; do
+            test "$(docker inspect -f '{{.State.Running}}' "$server")" = true
+            kill -0 "$client" || { echo "::error::Client exited before joining"; exit 1; }
+            if docker exec "$server" grep -F 'PackSmoke joined the game' /data/logs/latest.log; then
+              echo "Checking that the client stays online for 20 seconds"
+              sleep 20
+              kill -0 "$client"
+              docker exec "$server" mc-health 2>&1 | grep -w 'online=1'
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "::error::The packaged client did not enter the world"
+          exit 1
