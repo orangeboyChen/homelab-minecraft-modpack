@@ -209,7 +209,7 @@
       "source": {
         "type": "github-release",
         "repo": "orangeboyChen/mc-server-enhanced-mod",
-        "tag": "v1.0.5",
+        "tag": "v1.0.6",
         "assetPattern": "serverenhancedmod-{loader}-{mcVersion}-*.jar"
       }
     },
