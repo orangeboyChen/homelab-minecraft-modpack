@@ -403,6 +403,22 @@
       },
       "hash": "aae14e859f26439ce866142b7cf9cc93"
     },
+    "simple-voice-chat": {
+      "name": "Simple Voice Chat",
+      "scope": "shared",
+      "identity": {
+        "source": "curseforge:voicechat-neoforge-1.21.1-2.6.22.jar",
+        "confidence": "source-only"
+      },
+      "source": {
+        "type": "curseforge",
+        "modId": 416089,
+        "fileId": 8601207,
+        "fileName": "voicechat-neoforge-1.21.1-2.6.22.jar",
+        "url": "https://edge.forgecdn.net/files/8601/207/voicechat-neoforge-1.21.1-2.6.22.jar"
+      },
+      "hash": "f2c1f0eb15d2fb2a8cf8a0040282df51"
+    },
     "sodium": {
       "name": "Sodium",
       "scope": "client",
