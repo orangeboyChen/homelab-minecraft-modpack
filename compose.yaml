@@ -14,4 +14,5 @@ services:
     ports:
       - "25565:25565/tcp"
       - "25565:25565/udp"
+      - "24454:24454/udp"
     stop_grace_period: 2m

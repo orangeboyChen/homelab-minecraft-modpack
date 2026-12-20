@@ -213,6 +213,14 @@
         "assetPattern": "serverenhancedmod-{loader}-{mcVersion}-*.jar"
       }
     },
+    "simple-voice-chat": {
+      "name": "Simple Voice Chat",
+      "scope": "shared",
+      "source": {
+        "type": "curseforge",
+        "query": "simple-voice-chat"
+      }
+    },
     "sodium": {
       "name": "Sodium",
       "scope": "client",

@@ -6,8 +6,8 @@ Description: Explains the modpack specification, checks, and release artifacts.
 
 # homelab-minecraft-modpack
 
-Minecraft 1.21.1 / NeoForge 21.1.268 pack with 20 shared mods, six client
-mods and one server mod. The lock pins 26 CurseForge files and Server
+Minecraft 1.21.1 / NeoForge 21.1.268 pack with 21 shared mods, six client
+mods and one server mod. The lock pins 27 CurseForge files and Server
 Enhanced Mod v1.0.5 from GitHub Releases.
 
 Server Enhanced Mod uses the release asset pattern
@@ -43,9 +43,15 @@ docker compose logs -f minecraft
 
 The image includes the pinned NeoForge and Minecraft server runtime. On first
 start it seeds the runtime into `data/`, where subsequent starts reuse it.
-Wait for `Done` and check `docker compose exec minecraft mc-health`. Allow TCP and UDP on
-25565 for Minecraft and Sable. The Compose file publishes both ports on
-all host interfaces. RCON is disabled by default and metrics stay internal.
+Wait for `Done` and check `docker compose exec minecraft mc-health`. Allow
+TCP and UDP on port 25565 for Minecraft and Sable. The Compose file publishes
+these ports on all host interfaces. RCON is disabled by default and metrics
+stay internal.
+
+Simple Voice Chat uses UDP port 24454, which Compose also publishes. Allow
+that port through your firewall and forward it if players connect through a
+router. Players need the client pack to use voice chat. See the
+[Simple Voice Chat server setup guide](https://modrepo.de/minecraft/voicechat/wiki/server_setup).
 
 ### Data and configuration
 
@@ -92,7 +98,7 @@ CI checks both generated ZIPs and prepares `mc-mod-client.zip`,
 server ZIP contents under `.release/server/` for the Docker build. Generated
 downloads, archives, and image contents are ignored by Git.
 
-The expected client and server archives contain 26 and 21 JARs respectively.
+The expected client and server archives contain 27 and 22 JARs respectively.
 
 ## Pull request checks
 
