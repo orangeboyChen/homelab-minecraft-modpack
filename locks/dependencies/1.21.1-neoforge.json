@@ -391,17 +391,17 @@
       "name": "Server Enhanced Mod",
       "scope": "server",
       "identity": {
-        "source": "github-release:serverenhancedmod-neoforge-1.21.1-1.0.6.jar",
+        "source": "github-release:serverenhancedmod-neoforge-1.21.1-1.0.7.jar",
         "confidence": "source-only"
       },
       "source": {
         "type": "github-release",
-        "fileName": "serverenhancedmod-neoforge-1.21.1-1.0.6.jar",
+        "fileName": "serverenhancedmod-neoforge-1.21.1-1.0.7.jar",
         "repo": "orangeboyChen/mc-server-enhanced-mod",
-        "tag": "v1.0.6",
-        "assetName": "serverenhancedmod-neoforge-1.21.1-1.0.6.jar"
+        "tag": "v1.0.7",
+        "assetName": "serverenhancedmod-neoforge-1.21.1-1.0.7.jar"
       },
-      "hash": "2ab4681547a037b8d1759eaa062748df"
+      "hash": "25aa88e62e60871a02bd172b480a9b96"
     },
     "simple-voice-chat": {
       "name": "Simple Voice Chat",
